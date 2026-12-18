@@ -22,7 +22,7 @@ services:
   liga-dados:
     image: ghcr.io/sudoers-ai/liga-dados:${MOMENTO}
     container_name: jornada_dados_rag_dados
-    command: ["sh", "-c", "mkdir -p /saida/${MOMENTO}; cp -an /momento/. /saida/${MOMENTO}/ 2>/dev/null || cp -an /opt/liga/momentos/${MOMENTO}/. /saida/${MOMENTO}/ 2>/dev/null || true; echo 'momento ${MOMENTO} entregue'"]
+    command: ["sh", "-c", "mkdir -p /saida/${MOMENTO} && cp -a /momento/${MOMENTO}/. /saida/${MOMENTO}/ && echo 'momento ${MOMENTO} entregue'"]
     environment:
       MOMENTO: ${MOMENTO}
     volumes:
