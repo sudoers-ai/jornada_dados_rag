@@ -24,34 +24,38 @@ O estado do aluno fica em `.cenarios.json` e na pasta `chamados/`, os dois fora 
 * **Só vale com o chamado aberto:** sem o `make cenario`, o `make conferir c=` reprova.
 * **A conferência olha o resultado** (o índice do assistente), e refaz a busca na máquina
   do aluno — o modelo tem pesos fixos, então o resultado é o mesmo em qualquer máquina.
-* **O repositório não sabe de moedas.** O relógio e as moedas são da Jornada.
+* **O repositório não sabe de tokens.** O relógio, o preço das dicas e os tokens de conhecimento são da Jornada.
 * **Sem solução aqui:** o repositório é público. As soluções ficam em um lugar privado.
 
 ## Os nove chamados
 
+Cada linha traz só o título do chamado e quem pediu. O defeito e a conferência ficam no
+`chamado.md` e no `cenario.py` de cada pasta; a causa e a solução não estão no repositório
+público.
+
 🟢 **Júnior** — um defeito, uma conferência direta:
 
-| | O defeito | Resolvido quando |
+| | O chamado | De |
 |---|---|---|
-| `j1` | o indexador exclui a política de troca | a busca sobre troca a acha, e os públicos ficam |
-| `j2` | um arquivo cópia entra duas vezes | não há pedaço repetido, e as duas versões ficam |
-| `j3` | indexa versão antiga e documento arquivado | só o vigente aparece (30 dias, sem a promoção) |
+| `j1` | O assistente não acha a política de troca | Bruna, do Atendimento |
+| `j2` | O assistente repete a mesma resposta | Caio, da Engenharia de Dados |
+| `j3` | O assistente mostra uma promoção que já acabou | Daniela, do Atendimento |
 
 🟡 **Pleno** — dois cuidados por chamado:
 
-| | O defeito | Resolvido quando |
+| | O chamado | De |
 |---|---|---|
-| `p1` | o índice marca tudo como público | o manual interno não vaza para o cliente, e segue acessível ao interno |
-| `p2` | o índice perde a origem do pedaço | cada pedaço registra documento, versão e ordem, batendo com a fonte |
-| `p3` | a reindexação acumula o índice | rodar duas vezes não duplica nem reprocessa o que não mudou |
+| `p1` | Ele citou um documento interno | Eduardo, de Governança |
+| `p2` | Não sabemos de onde o assistente tirou a resposta | Fernanda, de Governança |
+| `p3` | O índice do assistente dobra a cada madrugada | Gustavo, da Engenharia de Dados |
 
 🔴 **Sênior** — mais autonomia e várias restrições juntas:
 
-| | O defeito | Resolvido quando |
+| | O chamado | De |
 |---|---|---|
-| `s1` | trocaram o modelo de embeddings por um caseiro | a taxa de acerto da busca volta acima da meta |
-| `s2` | o índice no ar vaza interno e serve vencido | acerto acima da meta, sem vazamento e sem conteúdo vencido |
-| `s3` | não há teste de qualidade da busca | os testes do aluno aprovam o índice bom e pegam cada um estragado |
+| `s1` | A busca piorou depois que trocamos o modelo | Helena, líder técnica |
+| `s2` | O assistente vaza conteúdo interno e serve informação vencida | Isabela, de Governança, e o Atendimento |
+| `s3` | A qualidade da busca caiu, e ninguém percebeu por 3 dias | João, liderança |
 
 > Os `p3` e `s3` são conferidos rodando o próprio script/os próprios testes do aluno; os demais olham o índice (`chamados.indice`) que o script gera.
 

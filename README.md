@@ -1,5 +1,7 @@
 # 🔎 Liga Sudoers — RAG, Busca Vetorial e Produtos de IA
 
+<!-- JORNADA_NOME: pendente -->
+
 ![Desafio Engenheiro de Dados](Desafio%20-%20Jornada%20Engenharia%20de%20Dados.png "Desafio Engenheiro de Dados")
 
 > Parte da **Jornada de Dados**. O atendimento da Liga ganhou um assistente — e ele respondeu a um

@@ -38,4 +38,4 @@ relata um problema, **sem dizer a causa**, e você conserta — sem estragar o r
 | `s2` | O assistente vaza conteúdo interno e serve informação vencida |
 | `s3` | A qualidade da busca caiu, e ninguém percebeu por 3 dias |
 
-As moedas, o tempo e as dicas são da Jornada (o app). Aqui ficam só os chamados e a conferência.
+Os tokens de conhecimento, o tempo e as dicas são da Jornada (o app). Aqui ficam só os chamados e a conferência.
