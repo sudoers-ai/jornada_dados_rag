@@ -81,7 +81,7 @@ def _etapa_1(rel):
         rel.ok("todo documento tem versao e data de publicacao")
     # a extracao de PDF e HTML funcionou?
     provas = [("faq", "rastreio"), ("privacidade", "exclus"), ("manual_interno", "reembolso"),
-              ("catalogo", "teclado")]
+              ("catalogo", "informatica")]
     ruins = [ch for ch, termo in provas
              if not valor("SELECT bool_or(lower(texto) LIKE '%%%s%%') FROM aluno.documentos "
                           "WHERE doc_chave = '%s'" % (termo, ch))]

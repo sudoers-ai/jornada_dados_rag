@@ -108,7 +108,7 @@
       "papel": "cliente"
     },
     {
-      "pergunta": "vocês vendem teclado e mouse?",
+      "pergunta": "vocês vendem produtos de informática e eletrônicos?",
       "doc_esperado": "catalogo",
       "papel": "cliente"
     },

@@ -1,6 +1,6 @@
 # O assistente mostra uma promoção que já acabou
 
-**De:** Daniela, do Atendimento
+**De:** Carla, do Atendimento
 
 > Um cliente perguntou sobre frete e o assistente ofereceu o cupom de uma promoção
 > de **natal do ano passado**, que já encerrou. E, sobre troca, ele às vezes cita o

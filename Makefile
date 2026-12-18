@@ -11,6 +11,17 @@ DC    := docker compose
 NO_JUPYTER := $(DC) exec -T jupyter
 PY    := $(NO_JUPYTER) python -W ignore::RuntimeWarning
 
+# as pecas comuns da familia (imagens + momento): instalar, atualizar,
+# restaurar-momento, conferir-momento, liga-momento-instalado.
+# O momento (produtos e categorias) vem imutavel na imagem liga-dados num
+# volume montado em /momento; o jupyter so le. O catalogo do corpus e um
+# extrato desse momento (gerador/extensao_rag.py), conferido por liga.momento.
+LIGA_SERVICO_BANCO := liga-dados
+LIGA_VOLUME_BANCO  := momento
+LIGA_CMD_MOMENTO   := $(NO_JUPYTER) python -m liga.momento qual
+LIGA_CMD_CONFERIR  := $(NO_JUPYTER) python -m liga.momento conferir
+include liga.mk
+
 # os containers rodam com o seu usuario (os notebooks salvos ficam seus)
 export UID := $(shell id -u)
 export GID := $(shell id -g)
@@ -20,9 +31,9 @@ $(shell [ -f .env ] || cp .env.example .env 2>/dev/null)
 -include .env
 export PORTA_POSTGRES PORTA_JUPYTER
 
-.PHONY: ajuda verificar subir carregar status derruba limpar logs consertar diagnostico \
+.PHONY: ajuda verificar instalar subir carregar status derruba limpar logs consertar diagnostico \
         enderecos psql conferir progresso gabarito recomecar buscar notebooks testar-trilha testar-docs \
-        cenario dica cenarios rodar testar-cenarios
+        cenario dica cenarios rodar testar-cenarios testar-sem-solucao testar-com-solucao
 
 ajuda:  ## mostra esta ajuda
 	@echo ""
@@ -36,8 +47,7 @@ ajuda:  ## mostra esta ajuda
 verificar:   ## confere Docker, portas e memoria ANTES de subir
 	@bash scripts/verificar.sh
 
-subir:       ## sobe tudo e carrega os dados na primeira vez
-	$(DC) build jupyter
+subir: .liga.lock liga-aviso ## sobe tudo e carrega os dados na primeira vez
 	$(DC) up -d
 	@echo "aguardando os containers ficarem prontos..."
 	@bash scripts/esperar.sh
@@ -105,7 +115,8 @@ notebooks:   ## (manutencao) gera notebooks/*.ipynb a partir de scripts/notebook
 testar-trilha: ## (manutencao) executa todos os notebooks, em ordem, e confere
 	@$(PY) tests/testar_trilha.py $(args)
 
-testar-docs: ## (manutencao) confere links, comandos e notebooks da documentacao
+testar-docs: ## (manutencao) sentinela da familia + links, comandos e notebooks da documentacao
+	@python3 checar_familia.py
 	@python3 tests/conferir_docs.py
 
 # ---------------------------------------------------------- chamados do dia a dia
@@ -130,3 +141,17 @@ testar-cenarios: ## (manutencao) abre, reprova e desfaz cada chamado; s=PASTA te
 	@bash scripts/esperar.sh
 	@rm -rf saida/solucoes; if [ -n "$(s)" ]; then mkdir -p saida && cp -r "$(s)" saida/solucoes; fi
 	@$(NO_JUPYTER) python -W ignore tests/testar_cenarios.py $(if $(s),--solucoes saida/solucoes); r=$$?; rm -rf saida/solucoes; exit $$r
+
+# -------------------------------------------------------- provas (publico/privado)
+testar-sem-solucao: subir ## (prova publica) etapas e chamados reprovam sem nada feito + docs
+	@bash scripts/esperar.sh
+	@$(PY) tests/testar_trilha.py --so-reprova
+	@$(NO_JUPYTER) python -W ignore tests/testar_cenarios.py
+	@$(MAKE) --no-print-directory testar-docs
+
+testar-com-solucao: subir ## (prova privada) aplica as solucoes: aprovam, e as erradas reprovam (SOLUCOES=<pasta>)
+	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=<pasta das solucoes>" && exit 1)
+	@bash scripts/esperar.sh
+	@$(PY) tests/testar_trilha.py
+	@rm -rf saida/solucoes; mkdir -p saida && cp -r "$(SOLUCOES)" saida/solucoes
+	@$(NO_JUPYTER) python -W ignore tests/testar_cenarios.py --solucoes saida/solucoes; r=$$?; rm -rf saida/solucoes; exit $$r

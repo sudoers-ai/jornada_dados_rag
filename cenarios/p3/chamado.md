@@ -1,6 +1,6 @@
 # O índice do assistente dobra a cada madrugada
 
-**De:** Gustavo, da Engenharia de Dados
+**De:** Diego, da Engenharia de Dados
 
 > A rotina que reindexa o assistente roda toda madrugada. Reparei que o índice
 > cresce todo dia, mesmo quando nenhum documento muda: os mesmos pedaços aparecem

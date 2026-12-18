@@ -1,6 +1,6 @@
 # O assistente não acha a política de troca
 
-**De:** Bruna, do Atendimento
+**De:** Carla, do Atendimento
 
 > O assistente novo responde bem sobre entrega e sobre os produtos, mas quando o
 > cliente pergunta como trocar uma compra, ele diz que "não encontrou nada sobre

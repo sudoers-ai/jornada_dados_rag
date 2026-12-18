@@ -57,7 +57,7 @@ repositório é leve e **cabe numa máquina de 8 GB**.
 
 * [ ] **Docker** e **Docker Compose v2**
 * [ ] **`make`**
-* [ ] ~3 GB de RAM livres e ~4 GB de disco (a imagem traz o modelo de embeddings)
+* [ ] ~3 GB de RAM livres e ~6 GB de disco (as imagens trazem o modelo de embeddings)
 * [ ] Um navegador
 
 > **Você não precisa instalar Python, Jupyter nem o modelo.** Tudo roda em containers.
@@ -102,15 +102,21 @@ make verificar
 
 Todas as linhas com ✅. Porta ocupada? O próprio comando diz que linha do `.env` trocar.
 
-### 4. Suba o ambiente
+### 4. Instale as ferramentas e suba o ambiente
 
 ```bash
+make instalar
 make subir
 ```
 
-Na primeira vez, o Docker **constrói a imagem e baixa o modelo de embeddings** (uma vez só; depois roda
-offline). Pode levar alguns minutos. Ao final, abra o **JupyterLab** no endereço que aparecer
+`make instalar` baixa as ferramentas prontas da Jornada (as imagens da família, com o modelo de
+embeddings **já embutido**) — só na primeira vez; depois fica guardado no seu computador. `make subir`
+liga tudo e carrega os dados da Liga. Ao final, abra o **JupyterLab** no endereço que aparecer
 (por padrão **http://localhost:9801**) e comece pela `trilha/01_os_documentos/README.md`.
+
+> Dica: se um dia aparecer "há versão nova", é porque a Jornada melhorou as ferramentas. Enquanto
+> você estiver no meio de um desafio, nada muda. Quando quiser atualizar, feche os desafios abertos
+> e rode `make atualizar`.
 
 ---
 

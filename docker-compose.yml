@@ -1,18 +1,33 @@
 # ==========================================================================
 # Liga Sudoers - RAG, Busca Vetorial e Produtos de IA
 #
-#   postgres   o banco com pgvector: guarda os documentos, os pedacos e os
-#              vetores (o indice vetorial)
-#   jupyter    JupyterLab com pandas, pgvector e o modelo de embeddings local:
-#              onde voce trabalha
+#   liga-dados  imagem SO de dados: entrega o MOMENTO congelado da Liga (os
+#               produtos e categorias do universo) num volume e encerra
+#   postgres    o banco com pgvector: guarda os documentos, os pedacos e os
+#               vetores (o indice vetorial) do SEU trabalho
+#   jupyter     JupyterLab com pandas, pgvector e o modelo de embeddings local
+#               (liga-ia, com o modelo ja embutido): onde voce trabalha
 #
-# Repositorio AUTOCONTIDO: nao depende de nenhum outro repo no ar.
-# As portas so ficam visiveis na sua maquina (127.0.0.1).
-# O modelo de embeddings ja vem dentro da imagem (nao baixa nada ao rodar).
+# As imagens vem da FAMILIA da Jornada, travadas em liga.versao. O modelo de
+# embeddings ja vem dentro da imagem liga-ia (nao baixa nada ao rodar). As
+# portas so ficam visiveis na sua maquina (127.0.0.1).
 # ==========================================================================
 name: jornada_dados_rag
 
 services:
+
+  # Entrega o momento da Liga (produtos, categorias...) num volume nomeado.
+  # Roda uma vez, copia e sai; o jupyter monta esse volume so para leitura e
+  # o catalogo do corpus e montado a partir dele (gerador/extensao_rag.py).
+  liga-dados:
+    image: ghcr.io/sudoers-ai/liga-dados:${MOMENTO}
+    container_name: jornada_dados_rag_dados
+    command: ["sh", "-c", "mkdir -p /saida/${MOMENTO}; cp -an /momento/. /saida/${MOMENTO}/ 2>/dev/null || cp -an /opt/liga/momentos/${MOMENTO}/. /saida/${MOMENTO}/ 2>/dev/null || true; echo 'momento ${MOMENTO} entregue'"]
+    environment:
+      MOMENTO: ${MOMENTO}
+    volumes:
+      - momento:/saida
+    networks: [rag_net]
 
   postgres:
     image: pgvector/pgvector:pg16
@@ -35,8 +50,7 @@ services:
     networks: [rag_net]
 
   jupyter:
-    build: ./ferramentas
-    image: jornada_dados_rag/ferramentas
+    image: ghcr.io/sudoers-ai/liga-ia:${FAMILIA}
     container_name: jornada_dados_rag_jupyter
     # roda com o SEU usuario: os notebooks que voce salvar continuam seus
     user: "${UID:-1000}:${GID:-1000}"
@@ -48,14 +62,24 @@ services:
       PGDATABASE: liga_sudoers_rag
       PYTHONPATH: /app
       PORTA_JUPYTER: ${PORTA_JUPYTER:-9801}
+      MOMENTO: ${MOMENTO}
+      LIGA_MOMENTO_DIR: /momento
+      HOME: /tmp
+      MPLCONFIGDIR: /tmp/matplotlib
     ports:
       - "127.0.0.1:${PORTA_JUPYTER:-9801}:8888"
     volumes:
       - ./:/app
+      - momento:/momento:ro
     working_dir: /app
     depends_on:
       postgres:
         condition: service_healthy
+      liga-dados:
+        condition: service_completed_successfully
+    command: ["jupyter", "lab", "--ip=0.0.0.0", "--port=8888", "--no-browser",
+              "--IdentityProvider.token=", "--ServerApp.password=",
+              "--ServerApp.root_dir=/app", "--LabApp.default_url=/lab/tree/notebooks"]
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8888/api >/dev/null"]
       interval: 5s
@@ -69,3 +93,4 @@ networks:
 
 volumes:
   pgdata:
+  momento:

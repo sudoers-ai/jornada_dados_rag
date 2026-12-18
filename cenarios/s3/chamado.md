@@ -1,6 +1,6 @@
 # A qualidade da busca caiu, e ninguém percebeu por 3 dias
 
-**De:** João, liderança
+**De:** Teresa, diretora de Operações
 
 > Semana passada uma mudança no índice estragou a busca do assistente, e ninguém
 > viu por três dias: clientes recebendo documento interno, prazo de troca vencido,

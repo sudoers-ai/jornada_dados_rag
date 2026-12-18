@@ -1,6 +1,6 @@
 # O assistente vaza conteúdo interno e serve informação vencida
 
-**De:** Isabela, de Governança, e o Atendimento
+**De:** Gabriela, de Governança
 
 > Depois da última reconstrução do índice, apareceu de tudo: cliente recebendo
 > trecho do manual interno, o prazo de troca antigo (7 dias) no lugar do atual (30
