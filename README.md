@@ -189,3 +189,14 @@ Cortes rápidos que ajudam no dia a dia.
 
 > As senhas do `docker-compose.yml` são de aula, e as portas só abrem na sua máquina (`127.0.0.1`).
 > Não publique este ambiente na internet como está.
+
+<!-- videos:inicio aprofundar -->
+## Para aprofundar
+
+Aulas e artigos mais longos, para quem quer ir além da trilha.
+
+**A era da inteligência e dos agentes**
+
+- [Capítulo 08 — A Era da Inteligência: Quando os Sistemas Começaram a Decidir](https://medium.com/@aquino.vale/cap%C3%ADtulo-08-a-era-da-intelig%C3%AAncia-quando-os-sistemas-come%C3%A7aram-a-decidir-2d597759678c) — artigo
+- [Capítulo 09 — A Era dos Agentes: Quando a Inteligência Aprendeu a Agir](https://medium.com/@aquino.vale/cap%C3%ADtulo-09-a-era-dos-agentes-quando-a-intelig%C3%AAncia-aprendeu-a-agir-57b36771e457) — artigo
+<!-- videos:fim aprofundar -->

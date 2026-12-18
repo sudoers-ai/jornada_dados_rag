@@ -14,3 +14,11 @@
 1. Rode o indexador como está e veja o que ele indexa: `make rodar f=chamados/j1.py`
 2. Confira o estado: `make conferir c=j1` (vai apontar o que falta).
 3. Corrija o `chamados/j1.py` (no JupyterLab ou no seu editor) e rode de novo.
+
+<!-- videos:inicio -->
+## 💡 Dica de apoio (grátis)
+
+Esta dica é grátis: o material explica o conceito por trás do chamado, não a resposta.
+
+- [Dado não estruturado também tem valor](https://www.youtube.com/shorts/xqwtyWzLCPk) — corte rápido
+<!-- videos:fim -->

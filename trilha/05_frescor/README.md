@@ -49,3 +49,9 @@ Marque a versão 1 da política como vigente também (edite `aluno.vigencia`). B
 ---
 
 # ➡️ Continue em [trilha/06_a_verificacao/README.md](../06_a_verificacao/README.md)
+
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [A importância do versionamento de dados](https://www.youtube.com/shorts/kWVAAT_fgEs) — corte rápido
+<!-- videos:fim -->

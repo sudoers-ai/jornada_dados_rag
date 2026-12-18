@@ -14,3 +14,11 @@
 1. Rode o indexador e confira: `make rodar f=chamados/j3.py` e `make conferir c=j3`.
 2. Em `chamados.chunks`, cada pedaço tem `versao` e `status`. Use isso para indexar só o que vale.
 3. Corrija o `chamados/j3.py` e rode de novo.
+
+<!-- videos:inicio -->
+## 💡 Dica de apoio (grátis)
+
+Esta dica é grátis: o material explica o conceito por trás do chamado, não a resposta.
+
+- [A importância do versionamento de dados](https://www.youtube.com/shorts/kWVAAT_fgEs) — corte rápido
+<!-- videos:fim -->
