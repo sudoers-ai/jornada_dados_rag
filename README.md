@@ -161,6 +161,30 @@ git checkout notebooks/03_o_indice_vetorial.ipynb
 git pull
 ```
 
+<!-- videos:inicio apoio -->
+## 📚 Material de apoio
+
+Cortes rápidos que ajudam no dia a dia.
+
+**IA generativa e seus usos**
+
+- [Generative AI: Criando o Futuro com Algoritmos #GenerativeAI #ArtificialIntelligence #CreativeTech](https://www.youtube.com/shorts/gIidQBO3baY)
+- [IA  Ensinando Máquinas a Compreender Nossas Intenções](https://www.youtube.com/shorts/e98izH1LUXU)
+- [IA e Personalização: Experiências Sob Medida  #PersonalizedAI  #ArtificialIntelligence](https://www.youtube.com/shorts/NAjdhxbUc1g)
+- [A IA É ESSENCIAL PARA TODAS AS EMPRESAS](https://www.youtube.com/shorts/8GQnKjAV8bM)
+- [Ética na IA: Um Desafio Necessário](https://www.youtube.com/shorts/iVVYSlzRfgQ)
+- [Dados sintéticos são o futuro do teste de IA](https://www.youtube.com/shorts/dyS5cCTjBJE)
+
+**Documentos e dado não estruturado**
+
+- [Dado não estruturado também tem valor](https://www.youtube.com/shorts/xqwtyWzLCPk)
+- [Os melhores tipos de dados para armazenar textos e documentos no seu projeto](https://www.youtube.com/shorts/W7It7PTzA2o)
+
+**Versão do dado**
+
+- [A importância do versionamento de dados](https://www.youtube.com/shorts/kWVAAT_fgEs)
+<!-- videos:fim apoio -->
+
 ---
 
 > As senhas do `docker-compose.yml` são de aula, e as portas só abrem na sua máquina (`127.0.0.1`).
