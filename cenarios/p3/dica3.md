@@ -1,0 +1,1 @@
+**Como resolver.** Insira só os `chunk_id` que ainda não estão no índice (por exemplo, `WHERE NOT EXISTS (...)`), apague do índice os que não estão mais em `chamados.chunks`, e não toque nas linhas que não mudaram — assim o `indexado_em` delas fica igual entre uma noite e outra.

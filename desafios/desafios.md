@@ -22,6 +22,20 @@ relata um problema, **sem dizer a causa**, e você conserta — sem estragar o r
 | `j2` | O assistente repete a mesma resposta |
 | `j3` | O assistente mostra uma promoção que já acabou |
 
-> 🟡 Pleno e 🔴 Sênior chegam em seguida.
+## 🟡 Pleno
+
+| | O chamado |
+|---|---|
+| `p1` | Ele citou um documento interno |
+| `p2` | Não sabemos de onde o assistente tirou a resposta |
+| `p3` | O índice do assistente dobra a cada madrugada |
+
+## 🔴 Sênior
+
+| | O chamado |
+|---|---|
+| `s1` | A busca piorou depois que trocamos o modelo |
+| `s2` | O assistente vaza conteúdo interno e serve informação vencida |
+| `s3` | A qualidade da busca caiu, e ninguém percebeu por 3 dias |
 
 As moedas, o tempo e as dicas são da Jornada (o app). Aqui ficam só os chamados e a conferência.

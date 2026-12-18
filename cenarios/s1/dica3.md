@@ -1,0 +1,1 @@
+**Como resolver.** Troque a função `embutir` pelo modelo oficial: `from liga import vetores` e gere a matriz com `vetores(chunks["texto"].tolist())`. É o mesmo modelo, de pesos fixos, que a busca usa do outro lado.

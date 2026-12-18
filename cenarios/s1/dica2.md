@@ -1,0 +1,1 @@
+**O que está errado.** A busca embute a pergunta com o modelo oficial (all-MiniLM-L6-v2). Se o índice foi gerado por outro "modelo", os vetores ficam em espaços diferentes e a distância não quer dizer nada: a busca vira sorteio.

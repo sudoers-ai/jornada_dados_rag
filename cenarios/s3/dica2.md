@@ -1,0 +1,1 @@
+**O que está errado.** Faltam checagens de verdade. Um teste de qualidade precisa comparar o que a busca devolve com o que se espera: documento certo para cada pergunta, nada de documento interno para o cliente, e o prazo de troca atual (30 dias), não o antigo (7 dias).

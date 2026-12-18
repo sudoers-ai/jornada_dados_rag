@@ -1,0 +1,1 @@
+**O que está errado.** Como tudo fica "público", o manual interno vaza; como tudo fica "vigente", a versão antiga da política (7 dias) e a promoção arquivada continuam no ar. São duas coisas: acesso e frescor.

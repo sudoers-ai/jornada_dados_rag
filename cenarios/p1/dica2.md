@@ -1,0 +1,1 @@
+**O que está errado.** O script marca **todo** pedaço como `publico`, inclusive os do manual interno. Como a busca do cliente só mostra o que é `publico`, o conteúdo interno passa a aparecer para ele.

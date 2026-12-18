@@ -1,0 +1,1 @@
+**Como resolver.** Selecione também a coluna `classificacao` de `chamados.chunks` e grave esse valor no índice, em vez de `"publico"` fixo. Assim o manual interno fica marcado como `interno` e some das buscas do cliente, mas continua para a equipe.

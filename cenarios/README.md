@@ -27,6 +27,34 @@ O estado do aluno fica em `.cenarios.json` e na pasta `chamados/`, os dois fora 
 * **O repositório não sabe de moedas.** O relógio e as moedas são da Jornada.
 * **Sem solução aqui:** o repositório é público. As soluções ficam em um lugar privado.
 
+## Os nove chamados
+
+🟢 **Júnior** — um defeito, uma conferência direta:
+
+| | O defeito | Resolvido quando |
+|---|---|---|
+| `j1` | o indexador exclui a política de troca | a busca sobre troca a acha, e os públicos ficam |
+| `j2` | um arquivo cópia entra duas vezes | não há pedaço repetido, e as duas versões ficam |
+| `j3` | indexa versão antiga e documento arquivado | só o vigente aparece (30 dias, sem a promoção) |
+
+🟡 **Pleno** — dois cuidados por chamado:
+
+| | O defeito | Resolvido quando |
+|---|---|---|
+| `p1` | o índice marca tudo como público | o manual interno não vaza para o cliente, e segue acessível ao interno |
+| `p2` | o índice perde a origem do pedaço | cada pedaço registra documento, versão e ordem, batendo com a fonte |
+| `p3` | a reindexação acumula o índice | rodar duas vezes não duplica nem reprocessa o que não mudou |
+
+🔴 **Sênior** — mais autonomia e várias restrições juntas:
+
+| | O defeito | Resolvido quando |
+|---|---|---|
+| `s1` | trocaram o modelo de embeddings por um caseiro | a taxa de acerto da busca volta acima da meta |
+| `s2` | o índice no ar vaza interno e serve vencido | acerto acima da meta, sem vazamento e sem conteúdo vencido |
+| `s3` | não há teste de qualidade da busca | os testes do aluno aprovam o índice bom e pegam cada um estragado |
+
+> Os `p3` e `s3` são conferidos rodando o próprio script/os próprios testes do aluno; os demais olham o índice (`chamados.indice`) que o script gera.
+
 ## Testar
 
 ```bash

@@ -1,0 +1,1 @@
+**Como resolver.** No `verificar`, para algumas perguntas de cliente confira se o `doc_chave` esperado aparece; confira que `manual_interno` nunca aparece para o cliente; e confira que o texto da resposta sobre troca traz "30 dias", e não "7 dias corridos". Junte os problemas numa lista e devolva — vazia quando está tudo bem.

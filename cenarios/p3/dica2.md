@@ -1,0 +1,1 @@
+**O que está errado.** A reindexação não é incremental: ela acumula. Refazer o índice do zero toda noite (um `DROP`/`CREATE`) também não serve — reprocessa o que não mudou e muda o `indexado_em` de tudo.

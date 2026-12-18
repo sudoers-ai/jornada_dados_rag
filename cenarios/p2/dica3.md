@@ -1,0 +1,1 @@
+**Como resolver.** Acrescente `versao` e `ordem` (e `chunk_id`) ao `SELECT` e às colunas do índice, copiando o valor de cada pedaço de `chamados.chunks`. Não use um número fixo nem um contador próprio: a versão e a ordem têm que ser as do pedaço de origem.

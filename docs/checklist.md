@@ -46,7 +46,19 @@
 
 ## 7) Chamados do dia a dia
 
-* [ ] `make cenarios` lista os chamados do Júnior
+* [ ] `make cenarios` lista os chamados dos três níveis
 * [ ] `make conferir c=j1`: **Chamado j1 resolvido**
 * [ ] `make conferir c=j2`: resolvido
 * [ ] `make conferir c=j3`: resolvido
+
+## 8) Chamados 🟡 Pleno
+
+* [ ] `make conferir c=p1`: resolvido (o manual interno não vaza para o cliente)
+* [ ] `make conferir c=p2`: resolvido (toda resposta é rastreável à sua origem)
+* [ ] `make conferir c=p3`: resolvido (a reindexação é incremental)
+
+## 9) Chamados 🔴 Sênior
+
+* [ ] `make conferir c=s1`: resolvido (a busca voltou a achar o documento certo)
+* [ ] `make conferir c=s2`: resolvido (acesso e frescor corretos no ar)
+* [ ] `make conferir c=s3`: resolvido (os seus testes pegam o índice estragado)

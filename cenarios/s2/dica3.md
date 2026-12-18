@@ -1,0 +1,1 @@
+**Como resolver.** Grave a `classificacao` real de cada pedaço e calcule `vigente` = documento com `status='ativo'` **e** na maior `versao` da sua chave. Assim o filtro de cliente esconde o interno, e o de frescor deixa só os 30 dias e tira a promoção.
