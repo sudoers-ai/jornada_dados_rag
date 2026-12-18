@@ -50,7 +50,7 @@ def _tem(tabela):
 
 def _colunas(tabela):
     return set(sql("SELECT column_name FROM information_schema.columns "
-                   "WHERE table_schema='aluno' AND table_name=%(t)s", t=tabela)["column_name"])
+                   "WHERE table_schema='aluno' AND table_name = :t", t=tabela)["column_name"])
 
 
 # ---------------------------------------------------------------- etapa 1

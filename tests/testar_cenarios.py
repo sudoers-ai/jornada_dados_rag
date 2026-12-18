@@ -14,6 +14,7 @@ ter sido resolvido, se a solucao nao passa, se algo fora do schema chamados
 mudou, ou se o desfazer deixa sobra.
 """
 import contextlib
+import glob
 import io
 import os
 import re
@@ -112,6 +113,16 @@ def main():
                 if not os.path.isfile(sol):
                     falhou(c, "sem solução em %s" % sol)
                     continue
+                for errada in sorted(glob.glob(os.path.join(RAIZ, solucoes, c + ".errada*.py"))):
+                    cod, erro = aplicar(errada, c)
+                    if cod != 0:
+                        falhou(c, "%s deu erro de execução: %s" % (os.path.basename(errada), erro))
+                        continue
+                    cod, ultima = rodar("conferir", c)
+                    if cod == 0:
+                        falhou(c, "%s passou, e deveria ser recusada" % os.path.basename(errada))
+                    else:
+                        print("  %s✅%s %s recusa %s" % (V, F, c, os.path.basename(errada)))
                 cod, erro = aplicar(sol, c)
                 if cod != 0:
                     falhou(c, "a solução deu erro: " + erro)

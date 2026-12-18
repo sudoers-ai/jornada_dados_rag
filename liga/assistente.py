@@ -9,13 +9,14 @@ O schema 'chamados' e so dos chamados: eles nao tocam em 'fonte' nem em 'aluno'.
 from liga.banco import conexao, executar, sql
 from liga.cortar import estrutura
 from liga.corpus import extrair_texto
-from liga.embeddings import vetor
+from liga.embeddings import vetor_np
 
 
 def preparar_chamado():
     """Monta chamados.documentos e chamados.chunks a partir da foto fixa (fonte).
     Deterministico e sem modelo: so o texto cortado pela estrutura."""
     executar("CREATE SCHEMA IF NOT EXISTS chamados;", mostrar=False)
+    executar("DROP TABLE IF EXISTS chamados.indice CASCADE;", mostrar=False)
     executar("DROP TABLE IF EXISTS chamados.documentos CASCADE;"
              "CREATE TABLE chamados.documentos (doc_id serial PRIMARY KEY, doc_chave text, titulo text,"
              " versao int, publicado_em date, classificacao text, status text, texto text);", mostrar=False)
@@ -50,16 +51,16 @@ def apagar_chamado():
 
 
 def top(tabela, pergunta, k=3, filtro=""):
-    """As k linhas mais proximas (chunk_id, doc_chave, texto) de 'pergunta' na 'tabela'."""
+    """As k linhas mais proximas (doc_chave, texto) de 'pergunta' na 'tabela'."""
     con = conexao(); cur = con.cursor()
     try:
-        cur.execute("SELECT chunk_id, doc_chave, left(texto, 200) FROM %s WHERE TRUE %s "
+        cur.execute("SELECT doc_chave, left(texto, 200) FROM %s WHERE TRUE %s "
                     "ORDER BY vetor <=> %%(v)s LIMIT %%(k)s" % (tabela, filtro),
-                    {"v": vetor(pergunta), "k": k})
+                    {"v": vetor_np(pergunta), "k": k})
         return cur.fetchall()
     finally:
         con.close()
 
 
 def chaves(tabela, pergunta, k=3, filtro=""):
-    return [r[1] for r in top(tabela, pergunta, k, filtro)]
+    return [r[0] for r in top(tabela, pergunta, k, filtro)]

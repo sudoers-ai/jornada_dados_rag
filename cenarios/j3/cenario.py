@@ -17,7 +17,7 @@ def desfazer():
 
 
 def _texto(pergunta, k=5):
-    return " ".join(x[2] for x in top("chamados.indice", pergunta, k)).lower()
+    return " ".join(x[1] for x in top("chamados.indice", pergunta, k)).lower()
 
 
 def conferir(aberto_em):

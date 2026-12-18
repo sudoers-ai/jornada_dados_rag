@@ -13,7 +13,7 @@ somem do resultado.
 import sys
 
 from liga.banco import C, F, N, conexao, valor
-from liga.embeddings import vetor
+from liga.embeddings import vetor_np
 
 
 def _colunas_indice():
@@ -52,7 +52,7 @@ def buscar(pergunta, papel="interno", k=3, aplicar_acesso=True, aplicar_vigencia
     con = conexao()
     try:
         cur = con.cursor()
-        cur.execute(consulta, {"v": vetor(pergunta)})
+        cur.execute(consulta, {"v": vetor_np(pergunta)})
         cols = [d[0] for d in cur.description]
         return [dict(zip(cols, linha)) for linha in cur.fetchall()]
     finally:

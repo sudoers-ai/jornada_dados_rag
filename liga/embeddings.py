@@ -39,6 +39,11 @@ def vetores(textos):
                     batch_size=32, show_progress_bar=False)
 
 
+def vetor_np(texto):
+    """O embedding de um texto como array numpy (o pgvector o envia como vector)."""
+    return vetores([texto])[0]
+
+
 def vetor(texto):
     """O embedding de um texto (lista de 384 floats)."""
     return vetores([texto])[0].tolist()
