@@ -1,0 +1,54 @@
+=== md
+# Etapa 4 — Permissões
+
+> Roteiro completo em `trilha/04_permissoes/README.md`
+
+Nem todo documento pode aparecer para todo mundo. O **manual interno** não pode
+vazar para o cliente. A regra é simples: cada pedaço **herda a classificação do
+documento de onde saiu**, e a busca filtra pelo papel de quem pergunta.
+=== code
+from liga import executar, sql, buscar
+=== md
+## 4.1 Propagar a classificação para os pedaços
+
+O pedaço não guarda a classificação: ela está no documento. A tabela `aluno.acesso`
+faz essa ponte, pedaço por pedaço.
+=== code
+executar("""
+DROP TABLE IF EXISTS aluno.acesso CASCADE;
+CREATE TABLE aluno.acesso AS
+SELECT i.chunk_id, d.classificacao
+FROM aluno.indice i
+JOIN aluno.chunks ch USING (chunk_id)
+JOIN aluno.documentos d ON d.doc_id = ch.doc_id;
+""")
+sql("SELECT classificacao, count(*) FROM aluno.acesso GROUP BY 1 ORDER BY 1")
+=== md
+## 4.2 A busca já respeita o papel
+
+A função `buscar` olha `aluno.acesso`: para o papel `cliente`, só mostra o que é
+`publico`. Compare a mesma pergunta nos dois papéis.
+=== code
+print("como CLIENTE:")
+for r in buscar("qual o procedimento interno de reembolso?", "cliente", k=5):
+    print("  ", r["classificacao"], r["doc_chave"])
+print("como INTERNO:")
+for r in buscar("qual o procedimento interno de reembolso?", "interno", k=5):
+    print("  ", r["classificacao"], r["doc_chave"])
+=== md
+## 4.3 A prova
+=== code
+from liga import conferir
+conferir(4)
+=== md
+## Sua vez
+
+Em uma frase: por que filtrar **na busca** (e não só "não mostrar na tela") é o
+que de fato protege o documento interno?
+=== code
+resposta = "..."   # <- escreva aqui
+import os
+from liga import RAIZ
+os.makedirs(os.path.join(RAIZ, "respostas"), exist_ok=True)
+open(os.path.join(RAIZ, "respostas", "etapa4.md"), "w").write(resposta)
+print("guardado em respostas/etapa4.md")

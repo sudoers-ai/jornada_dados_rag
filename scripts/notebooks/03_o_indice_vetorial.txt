@@ -1,0 +1,62 @@
+=== md
+# Etapa 3 — O índice vetorial
+
+> Roteiro completo em `trilha/03_o_indice_vetorial/README.md`
+
+Agora os pedaços viram **vetores**. Cada pedaço passa pelo modelo de embeddings
+(local, em CPU, pesos fixos) e vira uma lista de 384 números. Guardamos esses
+números com o tipo `vector` do **pgvector**. Buscar é achar os vetores mais
+**perto** do vetor da pergunta — a distância do cosseno, o operador `<=>`.
+=== code
+from liga import executar, sql, vetores, buscar, DIM, MODELO
+from liga.banco import conexao
+print("modelo:", MODELO, "| dimensoes:", DIM)
+=== md
+## 3.1 A tabela do índice
+
+Vamos indexar os pedaços da forma `estrutura` (um parágrafo por pedaço).
+=== code
+executar("""
+DROP TABLE IF EXISTS aluno.indice CASCADE;
+CREATE TABLE aluno.indice (
+  chunk_id int PRIMARY KEY, doc_chave text, texto text, vetor vector(384));
+""")
+=== md
+## 3.2 Gerar os embeddings
+
+`vetores(lista)` devolve um vetor por texto, já normalizado. O mesmo texto dá
+sempre o mesmo vetor — não há sorteio.
+=== code
+chunks = sql("SELECT chunk_id, doc_chave, texto FROM aluno.chunks WHERE estrategia='estrutura' ORDER BY chunk_id")
+matriz = vetores(chunks["texto"].tolist())
+con = conexao(); cur = con.cursor()
+for (cid, chave, texto), v in zip(chunks.itertuples(index=False), matriz):
+    cur.execute("INSERT INTO aluno.indice (chunk_id, doc_chave, texto, vetor) VALUES (%s,%s,%s,%s)",
+                (int(cid), chave, texto, v))
+con.close()
+print(len(chunks), "pedacos indexados")
+=== md
+## 3.3 Experimente buscar
+=== code
+for r in buscar("como faço uma troca de produto?", "cliente"):
+    print(round(r["distancia"], 3), r["doc_chave"], "->", r["texto"][:70].replace(chr(10)," "))
+=== md
+## 3.4 A prova
+
+A prova faz as perguntas de teste (`fonte.perguntas`) e exige que cada uma ache
+o documento certo entre os três primeiros resultados.
+=== code
+from liga import conferir
+conferir(3)
+=== md
+## Sua vez
+
+Rode `buscar("qual o prazo de entrega?", "cliente")`. Em uma frase: por que o
+pedaço certo vem em primeiro, mesmo sem as palavras exatas da pergunta?
+=== code
+resposta = "..."   # <- escreva aqui
+import os
+from liga import RAIZ
+os.makedirs(os.path.join(RAIZ, "respostas"), exist_ok=True)
+open(os.path.join(RAIZ, "respostas", "etapa3.md"), "w").write(resposta)
+print("guardado em respostas/etapa3.md")

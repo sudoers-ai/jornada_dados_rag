@@ -1,0 +1,74 @@
+=== md
+# Etapa 5 — Frescor
+
+> Roteiro completo em `trilha/05_frescor/README.md`
+
+Documento muda. Sai uma versão nova da política; uma promoção vence. O índice
+precisa refletir **o que vale hoje**: a versão antiga e o documento arquivado
+têm de **sumir do resultado**, sem apagar o histórico.
+=== code
+from liga import executar, sql, buscar
+=== md
+## 5.1 O que está vigente
+
+Vigente = o documento está **ativo** e é a **última versão** da sua chave. A
+política de troca tem duas versões: só a v2 vale. A promoção de natal está
+arquivada: nenhuma versão dela vale.
+=== code
+executar("""
+DROP TABLE IF EXISTS aluno.vigencia CASCADE;
+CREATE TABLE aluno.vigencia AS
+WITH maxv AS (
+  SELECT doc_chave, max(versao) FILTER (WHERE status='ativo') AS maxv
+  FROM aluno.documentos GROUP BY 1)
+SELECT i.chunk_id,
+       (d.status = 'ativo' AND d.versao = m.maxv) AS vigente
+FROM aluno.indice i
+JOIN aluno.chunks ch USING (chunk_id)
+JOIN aluno.documentos d ON d.doc_id = ch.doc_id
+JOIN maxv m ON m.doc_chave = d.doc_chave;
+""")
+sql("""SELECT d.doc_chave, d.versao, d.status, v.vigente, count(*) AS pedacos
+       FROM aluno.vigencia v JOIN aluno.chunks ch USING (chunk_id)
+       JOIN aluno.documentos d ON d.doc_id = ch.doc_id
+       GROUP BY 1,2,3,4 ORDER BY 1,2""")
+=== md
+## 5.2 A versão do índice
+
+Toda vez que o índice muda (nova versão, exclusão), registramos um número de
+versão. Assim dá para saber **quando** o índice ficou como está.
+=== code
+executar("""
+DROP TABLE IF EXISTS aluno.indice_versao CASCADE;
+CREATE TABLE aluno.indice_versao (
+  versao serial PRIMARY KEY, gerado_em timestamptz DEFAULT now(), observacao text);
+INSERT INTO aluno.indice_versao (observacao)
+VALUES ('indice vigente: v2 da politica, sem a promocao arquivada');
+""")
+sql("SELECT * FROM aluno.indice_versao")
+=== md
+## 5.3 A busca já traz só o que vale
+=== code
+print("politica de troca (vigente = 30 dias):")
+for r in buscar("quantos dias para trocar um produto?", "cliente"):
+    print("  ", r["doc_chave"], "->", r["texto"][:70].replace(chr(10)," "))
+print("promocao de natal (arquivada, nao deve aparecer):")
+for r in buscar("promocao de frete gratis de natal", "cliente", k=5):
+    print("  ", r["doc_chave"])
+=== md
+## 5.4 A prova
+=== code
+from liga import conferir
+conferir(5)
+=== md
+## Sua vez
+
+Em uma frase: por que marcar como "não vigente" é melhor do que **apagar** os
+pedaços da versão antiga?
+=== code
+resposta = "..."   # <- escreva aqui
+import os
+from liga import RAIZ
+os.makedirs(os.path.join(RAIZ, "respostas"), exist_ok=True)
+open(os.path.join(RAIZ, "respostas", "etapa5.md"), "w").write(resposta)
+print("guardado em respostas/etapa5.md")

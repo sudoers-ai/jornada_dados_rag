@@ -1,0 +1,71 @@
+# ==========================================================================
+# Liga Sudoers - RAG, Busca Vetorial e Produtos de IA
+#
+#   postgres   o banco com pgvector: guarda os documentos, os pedacos e os
+#              vetores (o indice vetorial)
+#   jupyter    JupyterLab com pandas, pgvector e o modelo de embeddings local:
+#              onde voce trabalha
+#
+# Repositorio AUTOCONTIDO: nao depende de nenhum outro repo no ar.
+# As portas so ficam visiveis na sua maquina (127.0.0.1).
+# O modelo de embeddings ja vem dentro da imagem (nao baixa nada ao rodar).
+# ==========================================================================
+name: jornada_dados_rag
+
+services:
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: jornada_dados_rag_postgres
+    environment:
+      TZ: America/Sao_Paulo
+      POSTGRES_USER: sudoers
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: liga_sudoers_rag
+    ports:
+      - "127.0.0.1:${PORTA_POSTGRES:-9800}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./carga/ddl/00_extensao.sql:/docker-entrypoint-initdb.d/00_extensao.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sudoers -d liga_sudoers_rag"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [rag_net]
+
+  jupyter:
+    build: ./ferramentas
+    image: jornada_dados_rag/ferramentas
+    container_name: jornada_dados_rag_jupyter
+    # roda com o SEU usuario: os notebooks que voce salvar continuam seus
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      TZ: America/Sao_Paulo
+      PGHOST: postgres
+      PGUSER: sudoers
+      PGPASSWORD: password
+      PGDATABASE: liga_sudoers_rag
+      PYTHONPATH: /app
+      PORTA_JUPYTER: ${PORTA_JUPYTER:-9801}
+    ports:
+      - "127.0.0.1:${PORTA_JUPYTER:-9801}:8888"
+    volumes:
+      - ./:/app
+    working_dir: /app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8888/api >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    networks: [rag_net]
+
+networks:
+  rag_net:
+    name: jornada_dados_rag_net
+
+volumes:
+  pgdata:

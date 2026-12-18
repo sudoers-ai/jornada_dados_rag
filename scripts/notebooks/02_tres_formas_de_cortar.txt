@@ -1,0 +1,60 @@
+=== md
+# Etapa 2 — Três formas de cortar
+
+> Roteiro completo em `trilha/02_tres_formas_de_cortar/README.md`
+
+O modelo de embeddings não lê um documento inteiro: ele lê **pedaços** (chunks).
+Como cortar muda o que a busca encontra. Você vai cortar cada documento de
+**três formas** e, mais tarde, medir qual recupera melhor.
+=== code
+from liga import executar, sql
+from liga.cortar import FORMAS, fixo, sobreposto, estrutura
+from liga.banco import conexao
+=== md
+## 2.1 As três formas
+
+| Forma | Como corta |
+|---|---|
+| `fixo` | janelas de 240 caracteres, uma depois da outra |
+| `sobreposto` | janelas de 240 que se repetem em 80 caracteres (não perde a emenda) |
+| `estrutura` | pela estrutura do documento: cada parágrafo é um pedaço |
+=== code
+exemplo = sql("SELECT texto FROM aluno.documentos WHERE doc_chave='faq' LIMIT 1")["texto"][0]
+print("fixo:", len(fixo(exemplo)), "| sobreposto:", len(sobreposto(exemplo)), "| estrutura:", len(estrutura(exemplo)))
+=== md
+## 2.2 Cortar todos os documentos
+=== code
+executar("""
+DROP TABLE IF EXISTS aluno.chunks CASCADE;
+CREATE TABLE aluno.chunks (
+  chunk_id serial PRIMARY KEY, doc_id int, doc_chave text,
+  estrategia text, ordem int, texto text);
+""")
+=== code
+docs = sql("SELECT doc_id, doc_chave, texto FROM aluno.documentos ORDER BY doc_id")
+con = conexao(); cur = con.cursor()
+for _, d in docs.iterrows():
+    for estrategia, corta in FORMAS.items():
+        for ordem, pedaco in enumerate(corta(d["texto"])):
+            cur.execute("""INSERT INTO aluno.chunks (doc_id, doc_chave, estrategia, ordem, texto)
+                           VALUES (%s,%s,%s,%s,%s)""",
+                        (int(d["doc_id"]), d["doc_chave"], estrategia, ordem, pedaco))
+con.close()
+sql("SELECT estrategia, count(*) AS pedacos, round(avg(length(texto))) AS tamanho_medio FROM aluno.chunks GROUP BY 1 ORDER BY 1")
+=== md
+## 2.3 A prova
+=== code
+from liga import conferir
+conferir(2)
+=== md
+## Sua vez
+
+Olhe um documento cortado nas três formas (`SELECT ... FROM aluno.chunks WHERE
+doc_chave='politica_troca'`). Em uma frase: quando a sobreposição ajuda a busca?
+=== code
+resposta = "..."   # <- escreva aqui
+import os
+from liga import RAIZ
+os.makedirs(os.path.join(RAIZ, "respostas"), exist_ok=True)
+open(os.path.join(RAIZ, "respostas", "etapa2.md"), "w").write(resposta)
+print("guardado em respostas/etapa2.md")

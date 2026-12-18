@@ -1,0 +1,62 @@
+=== md
+# Etapa 6 — A verificação
+
+> Roteiro completo em `trilha/06_a_verificacao/README.md`
+
+Como saber se a busca **está boa**? Com um conjunto de perguntas de referência e
+o documento que cada uma deveria achar. Medimos a **taxa de acerto** (o documento
+esperado aparece entre os primeiros resultados?) e conferimos de novo o
+**controle de acesso**.
+=== code
+from liga import executar, sql, buscar
+from liga.banco import conexao
+=== md
+## 6.1 As perguntas de referência
+
+Estão em `fonte.perguntas`: a pergunta, o documento esperado e o papel de quem
+pergunta.
+=== code
+sql("SELECT pergunta, doc_esperado, papel FROM fonte.perguntas ORDER BY id")
+=== md
+## 6.2 Rodar e marcar o acerto
+
+Para cada pergunta, fazemos a busca completa (índice + permissão + vigência) e
+marcamos se o documento esperado apareceu no top-3, e em que posição.
+=== code
+executar("""
+DROP TABLE IF EXISTS aluno.avaliacao CASCADE;
+CREATE TABLE aluno.avaliacao (
+  pergunta text, papel text, doc_esperado text, encontrado boolean, posicao int);
+""")
+perguntas = sql("SELECT pergunta, doc_esperado, papel FROM fonte.perguntas ORDER BY id")
+con = conexao(); cur = con.cursor()
+for _, p in perguntas.iterrows():
+    achados = [l["doc_chave"] for l in buscar(p["pergunta"], p["papel"], k=3)]
+    posicao = achados.index(p["doc_esperado"]) + 1 if p["doc_esperado"] in achados else None
+    cur.execute("""INSERT INTO aluno.avaliacao (pergunta, papel, doc_esperado, encontrado, posicao)
+                   VALUES (%s,%s,%s,%s,%s)""",
+                (p["pergunta"], p["papel"], p["doc_esperado"], posicao is not None, posicao))
+con.close()
+sql("SELECT pergunta, doc_esperado, encontrado, posicao FROM aluno.avaliacao")
+=== code
+sql("SELECT round(avg(encontrado::int), 3) AS recall_top3 FROM aluno.avaliacao")
+=== md
+## 6.3 A prova
+
+A meta é **80%** de acerto. A prova refaz a conta na sua máquina e confere que a
+sua coluna `encontrado` bate, e que o controle de acesso continua valendo.
+=== code
+from liga import conferir
+conferir(6)
+=== md
+## Sua vez
+
+Olhe as perguntas que erraram (`encontrado = false`), se houver. Em uma frase:
+o que você mudaria — o corte, o número de resultados, a pergunta — e por quê?
+=== code
+resposta = "..."   # <- escreva aqui
+import os
+from liga import RAIZ
+os.makedirs(os.path.join(RAIZ, "respostas"), exist_ok=True)
+open(os.path.join(RAIZ, "respostas", "etapa6.md"), "w").write(resposta)
+print("guardado em respostas/etapa6.md")

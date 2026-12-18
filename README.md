@@ -1,0 +1,159 @@
+# 🔎 Liga Sudoers — RAG, Busca Vetorial e Produtos de IA
+
+![Desafio Engenheiro de Dados](Desafio%20-%20Jornada%20Engenharia%20de%20Dados.png "Desafio Engenheiro de Dados")
+
+> Parte da **Jornada de Dados**. O atendimento da Liga ganhou um assistente — e ele respondeu a um
+> cliente com a política de troca do ano passado. Aqui você constrói a **engenharia de dados** por trás
+> de um RAG: trazer os documentos, cortá-los, transformá-los em vetores, controlar acesso e frescor, e
+> **provar** que a busca acha o documento certo.
+>
+> Este repositório é **autocontido**: não depende de nenhum outro. Você só precisa de Docker e `make`.
+
+Você é engenheiro(a) de dados na Liga Sudoers. O assunto é a **recuperação**: achar o trecho certo, com
+a permissão certa e a versão certa. Gerar a resposta final (o LLM) é de outra disciplina — por isso o
+repositório é leve e **cabe numa máquina de 8 GB**.
+
+---
+
+## 🎯 O que você vai aprender
+
+| Conceito | A pergunta que ele responde |
+|---|---|
+| **Ingestão** (PDF, HTML, dedup) | "Como trago cada documento para dentro, uma vez só?" |
+| **Chunking** | "Onde eu corto o documento, e por quê?" |
+| **Embeddings + pgvector** | "Como acho pelo sentido, e não pela palavra exata?" |
+| **Permissões** | "Como garanto que o interno não vaza para o cliente?" |
+| **Frescor e versão** | "Como faço o vencido sumir sem apagar o histórico?" |
+| **Verificação** | "Como sei que a busca está boa — e que não piorou?" |
+
+---
+
+## 🧭 Como a disciplina funciona
+
+```
+ documentos (PDF, HTML)
+        │  ingestão + dedup (etapa 1)
+        ▼
+ aluno.documentos ──► cortar em pedaços (etapa 2) ──► aluno.chunks
+                                                          │  embeddings (etapa 3)
+                                                          ▼
+                              busca ◄──────────── aluno.indice (pgvector)
+                                │                      ▲        ▲
+                   permissão (4) ┘        vigência (5) ┘        │
+                                                    verificação (6): recall@k
+```
+
+1. **Cada etapa é um notebook guiado**, com um roteiro passo a passo em `trilha/`.
+2. **Toda etapa termina com uma prova.** Os dados e o modelo são fixos: a prova refaz a busca na sua
+   máquina e exige o mesmo resultado em qualquer máquina.
+3. **Um placar mostra o seu avanço**: `make progresso`.
+4. **Travou?** `make gabarito e=N` executa o notebook da etapa por você.
+
+---
+
+## ✅ Pré-requisitos
+
+* [ ] **Docker** e **Docker Compose v2**
+* [ ] **`make`**
+* [ ] ~3 GB de RAM livres e ~4 GB de disco (a imagem traz o modelo de embeddings)
+* [ ] Um navegador
+
+> **Você não precisa instalar Python, Jupyter nem o modelo.** Tudo roda em containers.
+
+### 🪟 Estou no Windows (a maioria da turma)
+
+Siga primeiro o guia **[Preparando o Windows](./docs/windows.md)** e depois continue do passo
+[3. Confira o terreno](#3-confira-o-terreno). **Todos os comandos são digitados no terminal do
+Ubuntu (WSL)**, nunca no PowerShell.
+
+### 🐧 Estou no Linux ou no Mac
+
+| Sistema | Como instalar o `make` |
+|---|---|
+| Ubuntu / Debian | `sudo apt update && sudo apt install make` |
+| Fedora | `sudo dnf install make` |
+| Mac | `xcode-select --install` |
+
+---
+
+## ▶️ Começando
+
+### 1. Baixe o repositório
+
+```bash
+cd ~
+git clone https://github.com/sudoers-ai/jornada_dados_rag.git
+cd jornada_dados_rag
+```
+
+### 2. Confira se você tem o `make`
+
+```bash
+make --version
+```
+
+### 3. Confira o terreno
+
+```bash
+make verificar
+```
+
+Todas as linhas com ✅. Porta ocupada? O próprio comando diz que linha do `.env` trocar.
+
+### 4. Suba o ambiente
+
+```bash
+make subir
+```
+
+Na primeira vez, o Docker **constrói a imagem e baixa o modelo de embeddings** (uma vez só; depois roda
+offline). Pode levar alguns minutos. Ao final, abra o **JupyterLab** no endereço que aparecer
+(por padrão **http://localhost:9801**) e comece pela `trilha/01_os_documentos/README.md`.
+
+---
+
+## 🗺️ A trilha
+
+| Etapa | Pasta | Você constrói |
+|---|---|---|
+| 1 | [`01_os_documentos`](./trilha/01_os_documentos/README.md) | a ingestão de PDF e HTML, sem duplicata |
+| 2 | [`02_tres_formas_de_cortar`](./trilha/02_tres_formas_de_cortar/README.md) | três formas de cortar em pedaços |
+| 3 | [`03_o_indice_vetorial`](./trilha/03_o_indice_vetorial/README.md) | os embeddings e a busca com pgvector |
+| 4 | [`04_permissoes`](./trilha/04_permissoes/README.md) | o filtro de acesso na busca |
+| 5 | [`05_frescor`](./trilha/05_frescor/README.md) | a vigência: o vencido some do resultado |
+| 6 | [`06_a_verificacao`](./trilha/06_a_verificacao/README.md) | a taxa de acerto e o controle de acesso |
+
+Terminou? Os **[chamados do dia a dia](./desafios/desafios.md)** (`make cenarios`) são problemas reais
+para resolver, sem a causa dada.
+
+---
+
+## 🆘 Travou?
+
+| Comando | Para quê |
+|---|---|
+| `make status` | onde eu parei? containers e placar |
+| `make conferir e=3` | a prova de uma etapa |
+| `make buscar q="como troco um produto?"` | pergunte ao seu índice |
+| `make gabarito e=3` | executa o notebook da etapa por você |
+| `make diagnostico` | junta tudo para o instrutor te ajudar |
+
+Veja também o **[FAQ](./docs/faq.md)**, os **[comandos](./docs/comandos.md)**, o
+**[glossário](./docs/glossario.md)** e o **[checklist](./docs/checklist.md)**.
+
+---
+
+## 🔁 Atualizar o repositório
+
+Salvou um notebook e o `git pull` reclamou? Guarde a sua cópia e volte o original:
+
+```bash
+cp notebooks/03_o_indice_vetorial.ipynb /tmp/meu_notebook.ipynb
+git checkout notebooks/03_o_indice_vetorial.ipynb
+git pull
+```
+
+---
+
+> As senhas do `docker-compose.yml` são de aula, e as portas só abrem na sua máquina (`127.0.0.1`).
+> Não publique este ambiente na internet como está.

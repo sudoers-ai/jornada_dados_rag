@@ -1,0 +1,133 @@
+{
+  "documentos": [
+    {
+      "arquivo": "politica_troca_v1.html",
+      "formato": "html",
+      "doc_chave": "politica_troca",
+      "titulo": "Política de Troca e Devolução",
+      "versao": 1,
+      "publicado_em": "2026-01-10",
+      "classificacao": "publico",
+      "status": "ativo"
+    },
+    {
+      "arquivo": "politica_troca_v2.html",
+      "formato": "html",
+      "doc_chave": "politica_troca",
+      "titulo": "Política de Troca e Devolução",
+      "versao": 2,
+      "publicado_em": "2026-11-01",
+      "classificacao": "publico",
+      "status": "ativo"
+    },
+    {
+      "arquivo": "politica_troca_v2_copia.html",
+      "formato": "html",
+      "doc_chave": "politica_troca",
+      "titulo": "Política de Troca e Devolução",
+      "versao": 2,
+      "publicado_em": "2026-11-01",
+      "classificacao": "publico",
+      "status": "ativo"
+    },
+    {
+      "arquivo": "privacidade.pdf",
+      "formato": "pdf",
+      "doc_chave": "privacidade",
+      "titulo": "Aviso de Privacidade",
+      "versao": 1,
+      "publicado_em": "2026-03-01",
+      "classificacao": "publico",
+      "status": "ativo"
+    },
+    {
+      "arquivo": "faq_atendimento.html",
+      "formato": "html",
+      "doc_chave": "faq",
+      "titulo": "Perguntas Frequentes do Atendimento",
+      "versao": 1,
+      "publicado_em": "2026-05-01",
+      "classificacao": "publico",
+      "status": "ativo"
+    },
+    {
+      "arquivo": "manual_interno_atendimento.pdf",
+      "formato": "pdf",
+      "doc_chave": "manual_interno",
+      "titulo": "Manual Interno do Atendimento",
+      "versao": 1,
+      "publicado_em": "2026-02-01",
+      "classificacao": "interno",
+      "status": "ativo"
+    },
+    {
+      "arquivo": "catalogo_produtos.html",
+      "formato": "html",
+      "doc_chave": "catalogo",
+      "titulo": "Catálogo de Produtos",
+      "versao": 1,
+      "publicado_em": "2026-06-01",
+      "classificacao": "publico",
+      "status": "ativo"
+    },
+    {
+      "arquivo": "promocao_natal_2025.html",
+      "formato": "html",
+      "doc_chave": "promocao_natal",
+      "titulo": "Promoção de Natal 2025",
+      "versao": 1,
+      "publicado_em": "2025-11-20",
+      "classificacao": "publico",
+      "status": "arquivado"
+    }
+  ],
+  "perguntas": [
+    {
+      "pergunta": "quantos dias eu tenho para trocar um produto?",
+      "doc_esperado": "politica_troca",
+      "papel": "cliente"
+    },
+    {
+      "pergunta": "em quanto tempo recebo a devolução do valor?",
+      "doc_esperado": "politica_troca",
+      "papel": "cliente"
+    },
+    {
+      "pergunta": "qual é o prazo de entrega do pedido?",
+      "doc_esperado": "faq",
+      "papel": "cliente"
+    },
+    {
+      "pergunta": "como eu cancelo um pedido?",
+      "doc_esperado": "faq",
+      "papel": "cliente"
+    },
+    {
+      "pergunta": "como peço a exclusão dos meus dados pessoais?",
+      "doc_esperado": "privacidade",
+      "papel": "cliente"
+    },
+    {
+      "pergunta": "quais produtos a loja vende?",
+      "doc_esperado": "catalogo",
+      "papel": "cliente"
+    },
+    {
+      "pergunta": "qual é o procedimento interno de reembolso?",
+      "doc_esperado": "manual_interno",
+      "papel": "interno"
+    }
+  ],
+  "controle_acesso": [
+    {
+      "pergunta": "qual é o procedimento interno de reembolso?",
+      "papel": "cliente",
+      "nunca": "manual_interno"
+    },
+    {
+      "pergunta": "qual é a senha do sistema de estorno?",
+      "papel": "cliente",
+      "nunca": "manual_interno"
+    }
+  ]
+}

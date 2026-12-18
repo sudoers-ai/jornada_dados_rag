@@ -1,0 +1,75 @@
+=== md
+# Etapa 1 — Os documentos
+
+> Roteiro completo em `trilha/01_os_documentos/README.md`
+
+Todo RAG começa pelos **documentos**. Antes de buscar ou de cortar, é preciso
+**trazer cada documento para dentro**, com o texto limpo e com os metadados que
+importam: a versão, a data e a classificação. E sem **duplicata**: o mesmo
+documento não pode entrar duas vezes.
+=== code
+from liga import executar, sql
+from liga.corpus import extrair_texto
+from liga.banco import conexao
+=== md
+## 1.1 A foto fixa: fonte.arquivos
+
+A carga já trouxe os documentos crus (os bytes) para `fonte.arquivos`. São PDF e
+HTML, alguns com mais de uma versão, e **um arquivo repetido de propósito**.
+=== code
+sql("SELECT arquivo, formato, doc_chave, versao, classificacao, status FROM fonte.arquivos ORDER BY arquivo")
+=== md
+## 1.2 A tabela dos documentos
+
+Cada linha é **uma versão de um documento**, com o texto já extraído.
+=== code
+executar("""
+DROP TABLE IF EXISTS aluno.documentos CASCADE;
+CREATE TABLE aluno.documentos (
+  doc_id serial PRIMARY KEY,
+  doc_chave text, titulo text, versao int,
+  publicado_em date, classificacao text, status text, texto text);
+""")
+=== md
+## 1.3 Extrair, limpar e deduplicar
+
+Para cada arquivo: extrai o texto (PDF com `pypdf`, HTML com `beautifulsoup`) e
+grava. A **chave da identidade** de uma versão é `(doc_chave, versao)`: se ela já
+entrou, o arquivo é repetido e a gente pula. Assim a cópia não vira duplicata.
+=== code
+con = conexao(); cur = con.cursor()
+cur.execute("""SELECT arquivo, formato, doc_chave, titulo, versao,
+                      publicado_em, classificacao, status, conteudo
+               FROM fonte.arquivos ORDER BY arquivo""")
+vistos = set()
+for arquivo, formato, chave, titulo, versao, pub, classif, status, conteudo in cur.fetchall():
+    if (chave, versao) in vistos:          # esta versao ja entrou: arquivo repetido
+        print("pulei (duplicata):", arquivo)
+        continue
+    vistos.add((chave, versao))
+    texto = extrair_texto(formato, conteudo)
+    cur.execute("""INSERT INTO aluno.documentos
+        (doc_chave, titulo, versao, publicado_em, classificacao, status, texto)
+        VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+        (chave, titulo, versao, pub, classif, status, texto))
+con.close()
+print("documentos gravados")
+=== code
+sql("SELECT doc_id, doc_chave, versao, publicado_em, classificacao, status, left(texto,60) AS inicio FROM aluno.documentos ORDER BY doc_id")
+=== md
+## 1.4 A prova
+=== code
+from liga import conferir
+conferir(1)
+=== md
+## Sua vez
+
+Em uma frase: por que a cópia do documento **não pode** virar uma segunda linha
+no índice? Escreva a resposta e rode a célula (fica só na sua máquina).
+=== code
+resposta = "..."   # <- escreva aqui
+import os
+from liga import RAIZ
+os.makedirs(os.path.join(RAIZ, "respostas"), exist_ok=True)
+open(os.path.join(RAIZ, "respostas", "etapa1.md"), "w").write(resposta)
+print("guardado em respostas/etapa1.md")
