@@ -20,11 +20,11 @@ services:
   # Roda uma vez, copia e sai; o jupyter monta esse volume so para leitura e
   # o catalogo do corpus e montado a partir dele (gerador/extensao_rag.py).
   liga-dados:
-    image: ghcr.io/sudoers-ai/liga-dados:${MOMENTO}
+    image: ghcr.io/sudoers-ai/liga-dados:${MOMENTO:-v1-padrao-2026-09}
     container_name: jornada_dados_rag_dados
-    command: ["sh", "-c", "mkdir -p /saida/${MOMENTO} && cp -a /momento/${MOMENTO}/. /saida/${MOMENTO}/ && echo 'momento ${MOMENTO} entregue'"]
+    command: ["sh", "-c", "mkdir -p /saida/${MOMENTO:-v1-padrao-2026-09} && cp -a /momento/${MOMENTO:-v1-padrao-2026-09}/. /saida/${MOMENTO:-v1-padrao-2026-09}/ && echo 'momento ${MOMENTO:-v1-padrao-2026-09} entregue'"]
     environment:
-      MOMENTO: ${MOMENTO}
+      MOMENTO: ${MOMENTO:-v1-padrao-2026-09}
     volumes:
       - momento:/saida
     networks: [rag_net]
@@ -50,7 +50,7 @@ services:
     networks: [rag_net]
 
   jupyter:
-    image: ghcr.io/sudoers-ai/liga-ia:${FAMILIA}
+    image: ghcr.io/sudoers-ai/liga-ia:${FAMILIA:-2027.1}
     container_name: jornada_dados_rag_jupyter
     # roda com o SEU usuario: os notebooks que voce salvar continuam seus
     user: "${UID:-1000}:${GID:-1000}"
@@ -62,7 +62,7 @@ services:
       PGDATABASE: liga_sudoers_rag
       PYTHONPATH: /app
       PORTA_JUPYTER: ${PORTA_JUPYTER:-9801}
-      MOMENTO: ${MOMENTO}
+      MOMENTO: ${MOMENTO:-v1-padrao-2026-09}
       LIGA_MOMENTO_DIR: /momento
       HOME: /tmp
       MPLCONFIGDIR: /tmp/matplotlib
