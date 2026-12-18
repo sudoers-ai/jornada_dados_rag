@@ -37,25 +37,25 @@ público.
 
 | | O chamado | De |
 |---|---|---|
-| `j1` | O assistente não acha a política de troca | Bruna, do Atendimento |
-| `j2` | O assistente repete a mesma resposta | Caio, da Engenharia de Dados |
-| `j3` | O assistente mostra uma promoção que já acabou | Daniela, do Atendimento |
+| `j1` | O assistente não acha a política de troca | Carla, do Atendimento |
+| `j2` | O assistente repete a mesma resposta | Diego, da Engenharia de Dados |
+| `j3` | O assistente mostra uma promoção que já acabou | Carla, do Atendimento |
 
 🟡 **Pleno** — dois cuidados por chamado:
 
 | | O chamado | De |
 |---|---|---|
-| `p1` | Ele citou um documento interno | Eduardo, de Governança |
-| `p2` | Não sabemos de onde o assistente tirou a resposta | Fernanda, de Governança |
-| `p3` | O índice do assistente dobra a cada madrugada | Gustavo, da Engenharia de Dados |
+| `p1` | Ele citou um documento interno | Gabriela, de Governança |
+| `p2` | Não sabemos de onde o assistente tirou a resposta | Gabriela, de Governança |
+| `p3` | O índice do assistente dobra a cada madrugada | Diego, da Engenharia de Dados |
 
 🔴 **Sênior** — mais autonomia e várias restrições juntas:
 
 | | O chamado | De |
 |---|---|---|
-| `s1` | A busca piorou depois que trocamos o modelo | Helena, líder técnica |
-| `s2` | O assistente vaza conteúdo interno e serve informação vencida | Isabela, de Governança, e o Atendimento |
-| `s3` | A qualidade da busca caiu, e ninguém percebeu por 3 dias | João, liderança |
+| `s1` | A busca piorou depois que trocamos o modelo | Teresa, diretora de Operações |
+| `s2` | O assistente vaza conteúdo interno e serve informação vencida | Gabriela, de Governança |
+| `s3` | A qualidade da busca caiu, e ninguém percebeu por 3 dias | Teresa, diretora de Operações |
 
 > Os `p3` e `s3` são conferidos rodando o próprio script/os próprios testes do aluno; os demais olham o índice (`chamados.indice`) que o script gera.
 

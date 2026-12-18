@@ -1,6 +1,6 @@
 # Ele citou um documento interno
 
-**De:** Eduardo, de Governança
+**De:** Gabriela, de Governança
 
 > Um cliente nos escreveu dizendo que o assistente, ao responder sobre reembolso,
 > citou um trecho do **manual interno do atendimento** — um documento que é só da

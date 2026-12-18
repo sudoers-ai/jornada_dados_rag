@@ -1,6 +1,6 @@
 # O assistente repete a mesma resposta
 
-**De:** Caio, da Engenharia de Dados
+**De:** Diego, da Engenharia de Dados
 
 > Reclamaram que o assistente, ao responder sobre troca, mostra o mesmo trecho da
 > política duas vezes, e deixa de fora outras respostas úteis. O indexador é o

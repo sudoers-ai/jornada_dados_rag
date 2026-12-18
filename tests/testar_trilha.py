@@ -27,7 +27,22 @@ from liga.etapas import ETAPAS, notebook                         # noqa: E402
 from liga.limpar import limpar                                   # noqa: E402
 
 
+def so_reprova():
+    """Prova publica: numa base sem nada feito, toda etapa reprova (nenhuma
+    passa so por subir o ambiente). Nao roda notebook nem carrega o modelo."""
+    limpar()
+    for n, nome, _ in ETAPAS:
+        if conferiu(n):
+            print("%s❌ a etapa %d passa sem nada feito%s" % (R, n, F))
+            return 1
+        print("%s✅%s etapa %d reprova sem nada feito %s(%s)%s" % (V, F, n, C, nome, F))
+    print("%s✅ todas as etapas reprovam sem nada feito%s" % (V, F))
+    return 0
+
+
 def main():
+    if "--so-reprova" in sys.argv:
+        return so_reprova()
     salvar = "--salvar" in sys.argv
     limpar()
     for n, _, _ in ETAPAS:

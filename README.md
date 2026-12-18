@@ -57,7 +57,7 @@ repositório é leve e **cabe numa máquina de 8 GB**.
 
 * [ ] **Docker** e **Docker Compose v2**
 * [ ] **`make`**
-* [ ] ~3 GB de RAM livres e ~4 GB de disco (a imagem traz o modelo de embeddings)
+* [ ] ~3 GB de RAM livres e ~6 GB de disco (as imagens trazem o modelo de embeddings)
 * [ ] Um navegador
 
 > **Você não precisa instalar Python, Jupyter nem o modelo.** Tudo roda em containers.
@@ -102,15 +102,21 @@ make verificar
 
 Todas as linhas com ✅. Porta ocupada? O próprio comando diz que linha do `.env` trocar.
 
-### 4. Suba o ambiente
+### 4. Instale as ferramentas e suba o ambiente
 
 ```bash
+make instalar
 make subir
 ```
 
-Na primeira vez, o Docker **constrói a imagem e baixa o modelo de embeddings** (uma vez só; depois roda
-offline). Pode levar alguns minutos. Ao final, abra o **JupyterLab** no endereço que aparecer
+`make instalar` baixa as ferramentas prontas da Jornada (as imagens da família, com o modelo de
+embeddings **já embutido**) — só na primeira vez; depois fica guardado no seu computador. `make subir`
+liga tudo e carrega os dados da Liga. Ao final, abra o **JupyterLab** no endereço que aparecer
 (por padrão **http://localhost:9801**) e comece pela `trilha/01_os_documentos/README.md`.
+
+> Dica: se um dia aparecer "há versão nova", é porque a Jornada melhorou as ferramentas. Enquanto
+> você estiver no meio de um desafio, nada muda. Quando quiser atualizar, feche os desafios abertos
+> e rode `make atualizar`.
 
 ---
 
@@ -155,7 +161,46 @@ git checkout notebooks/03_o_indice_vetorial.ipynb
 git pull
 ```
 
+<!-- videos:inicio apoio -->
+## 📚 Material de apoio
+
+Cortes rápidos que ajudam no dia a dia.
+
+**IA generativa e seus usos**
+
+- [Generative AI: Criando o Futuro com Algoritmos #GenerativeAI #ArtificialIntelligence #CreativeTech](https://www.youtube.com/shorts/gIidQBO3baY)
+- [IA  Ensinando Máquinas a Compreender Nossas Intenções](https://www.youtube.com/shorts/e98izH1LUXU)
+- [IA e Personalização: Experiências Sob Medida  #PersonalizedAI  #ArtificialIntelligence](https://www.youtube.com/shorts/NAjdhxbUc1g)
+- [A IA É ESSENCIAL PARA TODAS AS EMPRESAS](https://www.youtube.com/shorts/8GQnKjAV8bM)
+- [Ética na IA: Um Desafio Necessário](https://www.youtube.com/shorts/iVVYSlzRfgQ)
+- [Dados sintéticos são o futuro do teste de IA](https://www.youtube.com/shorts/dyS5cCTjBJE)
+
+**Documentos e dado não estruturado**
+
+- [Dado não estruturado também tem valor](https://www.youtube.com/shorts/xqwtyWzLCPk)
+- [Os melhores tipos de dados para armazenar textos e documentos no seu projeto](https://www.youtube.com/shorts/W7It7PTzA2o)
+
+**Versão do dado**
+
+- [A importância do versionamento de dados](https://www.youtube.com/shorts/kWVAAT_fgEs)
+<!-- videos:fim apoio -->
+
 ---
 
 > As senhas do `docker-compose.yml` são de aula, e as portas só abrem na sua máquina (`127.0.0.1`).
 > Não publique este ambiente na internet como está.
+
+<!-- videos:inicio aprofundar -->
+## Para aprofundar
+
+Aulas e artigos mais longos, para quem quer ir além da trilha.
+
+**A era da inteligência e dos agentes**
+
+- [Capítulo 08 — A Era da Inteligência: Quando os Sistemas Começaram a Decidir](https://medium.com/@aquino.vale/cap%C3%ADtulo-08-a-era-da-intelig%C3%AAncia-quando-os-sistemas-come%C3%A7aram-a-decidir-2d597759678c) — artigo
+- [Capítulo 09 — A Era dos Agentes: Quando a Inteligência Aprendeu a Agir](https://medium.com/@aquino.vale/cap%C3%ADtulo-09-a-era-dos-agentes-quando-a-intelig%C3%AAncia-aprendeu-a-agir-57b36771e457) — artigo
+
+**O que é RAG**
+
+- [RAG: A Revolução da Linguagem que Conecta LLMs ao Conhecimento do Mundo Real](https://medium.com/@aquino.vale/rag-a-revolu%C3%A7%C3%A3o-da-linguagem-que-conecta-llms-ao-conhecimento-do-mundo-real-267acc92c028) — artigo
+<!-- videos:fim aprofundar -->

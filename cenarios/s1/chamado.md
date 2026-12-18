@@ -1,6 +1,6 @@
 # A busca piorou depois que trocamos o modelo
 
-**De:** Helena, líder técnica
+**De:** Teresa, diretora de Operações
 
 > Para economizar CPU, um colega trocou o modelo de embeddings do indexador por uma
 > versão "leve" feita em casa. Desde então o assistente responde qualquer coisa: as

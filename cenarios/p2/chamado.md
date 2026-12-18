@@ -1,6 +1,6 @@
 # Não sabemos de onde o assistente tirou a resposta
 
-**De:** Fernanda, de Governança
+**De:** Gabriela, de Governança
 
 > Um cliente contestou uma resposta do assistente e o jurídico pediu a origem: de
 > qual documento, de qual **versão** e de qual trecho aquilo saiu. Fomos olhar e o

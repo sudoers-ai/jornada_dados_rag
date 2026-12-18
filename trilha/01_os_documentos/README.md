@@ -49,3 +49,9 @@ Comente a linha que pula a duplicata (o `continue`) e rode de novo. O que a conf
 ---
 
 # ➡️ Continue em [trilha/02_tres_formas_de_cortar/README.md](../02_tres_formas_de_cortar/README.md)
+
+<!-- videos:inicio -->
+## 🎬 Vídeos desta etapa
+
+- [Dado não estruturado também tem valor](https://www.youtube.com/shorts/xqwtyWzLCPk) — corte rápido
+<!-- videos:fim -->
