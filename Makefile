@@ -85,7 +85,7 @@ diagnostico: ## junta tudo que o instrutor precisa para te ajudar
 	@bash scripts/diagnostico.sh
 
 psql:        ## abre o psql no banco (saia com \q)
-	@docker exec -it jornada_dados_rag_postgres psql -U sudoers -d liga_sudoers_rag
+	@docker exec $$([ -t 0 ] && echo -it || echo -i) jornada_dados_rag_postgres psql -U sudoers -d liga_sudoers_rag
 
 # ---------------------------------------------------------------- provas
 conferir:    ## confere uma etapa (make conferir e=3), todas (make conferir) ou um chamado (make conferir c=j1)
