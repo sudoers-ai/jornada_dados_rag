@@ -108,6 +108,10 @@ def main():
             for n in range(1, 4):
                 if rodar("dica", c)[0] != 0:
                     falhou(c, "make dica falhou na dica %d" % n)
+                md = cenarios.ler(c, "dica%d.md" % n)
+                linguas = {l.strip().lstrip("`") for l in md.splitlines() if l.lstrip().startswith("```")} - {""}
+                if linguas & {l.strip() for l in cenarios.para_terminal(md).splitlines()}:
+                    falhou(c, "a dica %d mostra a cerca do bloco de código no terminal" % n)
             if solucoes:
                 sol = os.path.join(RAIZ, solucoes, c + ".py")
                 if not os.path.isfile(sol):
