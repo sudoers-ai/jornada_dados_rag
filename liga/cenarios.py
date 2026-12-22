@@ -70,6 +70,8 @@ def para_terminal(md):
     for l in md.strip().splitlines():
         if re.match(r"^\s*<!--.*-->\s*$", l):  # marcador HTML (ex.: dos videos): so o GitHub mostra
             continue
+        if l.lstrip().startswith(chr(96) * 3):     # a cerca do bloco de codigo: so o codigo aparece
+            continue
         if l.startswith("# "):
             l = N + l[2:].strip() + F
         elif l.startswith("## "):
