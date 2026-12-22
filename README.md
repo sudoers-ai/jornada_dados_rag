@@ -155,7 +155,7 @@ para resolver, sem a causa dada.
 Veja também o **[FAQ](./docs/faq.md)**, os **[comandos](./docs/comandos.md)**, o
 **[glossário](./docs/glossario.md)** e o **[checklist](./docs/checklist.md)**.
 
-Já baixou em outra pasta e ainda não clicou em **Instalar**? Mova a pasta do curso para `~/jornada` e recarregue a página. Se já clicou, peça ajuda na Recepção da Liga antes de mover.
+Já baixou em outra pasta e ainda não clicou em **Instalar**? No terminal, crie a pasta com `mkdir -p ~/jornada`, mova o curso com `mv ~/jornada_dados_rag ~/jornada/` (se você baixou em outro lugar, troque `~/jornada_dados_rag` por ele) e recarregue a página. Se já clicou, peça ajuda na Recepção da Liga antes de mover.
 
 ---
 
