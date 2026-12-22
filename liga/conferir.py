@@ -359,8 +359,7 @@ def conferiu(etapa=None, silencioso=True):
         print()
         if rel.pend:
             print("%s❌ %d pendencia(s) na etapa %d.%s Corrija e confira de novo." % (R, len(rel.pend), etapa, F))
-            print("   %sRoteiro: %s/README.md · Travou? make gabarito e=%d roda o notebook da etapa.%s"
-                  % (C, pasta(etapa), etapa, F))
+            print("   %sRoteiro: %s/README.md%s" % (C, pasta(etapa), F))
         else:
             print("%s✅ Etapa %d concluida!%s" % (V, etapa, F))
         print()

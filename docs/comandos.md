@@ -15,7 +15,6 @@
 | `make enderecos` | — | o endereço do navegador |
 | `make conferir e=3` | `python -m liga.conferir 3` (no container `jupyter`) | a prova da etapa |
 | `make progresso` | `python -m liga.progresso` | o placar |
-| `make gabarito e=3` | `python -m liga.gabarito 3` | executa o notebook da etapa por você |
 | `make buscar q="..."` | `python -m liga.busca` | faz uma pergunta ao seu índice (papel=cliente ou interno) |
 | `make psql` | `psql` no container `jornada_dados_rag_postgres` | consultar o banco |
 | `make logs s=jupyter` | `docker compose logs -f jupyter` | log de um serviço |

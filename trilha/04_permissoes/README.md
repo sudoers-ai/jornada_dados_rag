@@ -36,7 +36,7 @@ make conferir e=4
 
 ## 🧪 Experimente errar
 
-Mude a classificação do manual para `publico` em `aluno.acesso` e confira de novo. O que a prova acusa? Volte com `make gabarito e=4`.
+Mude a classificação do manual para `publico` em `aluno.acesso` e confira de novo. O que a prova acusa? Volte rodando de novo o notebook da etapa.
 
 ## ✅ Antes de seguir
 
