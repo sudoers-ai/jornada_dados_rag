@@ -1,6 +1,7 @@
 # 🔎 Liga Sudoers — RAG, Busca Vetorial e Produtos de IA
 
-<!-- JORNADA_NOME: pendente -->
+> 🗺️ **Na Jornada, este curso é «O assistente que não acha a resposta».** Você monta a recuperação que acha o trecho certo, com a permissão certa e a versão certa.
+> Veja onde ele fica no [Mapa da Jornada](https://sudoers-ai.github.io/#/mapa/jornada_dados_rag) e [como a Jornada funciona](https://sudoers-ai.github.io/#/como).
 
 ![Desafio Engenheiro de Dados](Desafio%20-%20Jornada%20Engenharia%20de%20Dados.png "Desafio Engenheiro de Dados")
 
