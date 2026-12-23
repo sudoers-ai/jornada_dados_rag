@@ -165,10 +165,10 @@ testar-sem-solucao: ## (prova publica) etapas e chamados reprovam sem nada feito
 	@$(MAKE) --no-print-directory testar-voltar
 	@$(MAKE) --no-print-directory testar-docs
 
-testar-com-solucao: subir ## (prova privada) aplica as solucoes: aprovam, e as erradas reprovam (SOLUCOES=<pasta>)
+testar-com-solucao: subir ## aplica as solucoes: aprovam, e as erradas reprovam (SOLUCOES=<pasta>)
 	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=<pasta das solucoes>" && exit 1)
 	@test -d "$(SOLUCOES)" || { echo "  A pasta das solucoes nao existe: $(SOLUCOES)"; exit 1; }
 	@$(MAKE) --no-print-directory carregar
-	@bash scripts/trilha_privada.sh "$(SOLUCOES)" $(PY) tests/testar_trilha.py
+	@bash scripts/trilha_privada.sh "$(SOLUCOES)" $(PY) tests/testar_trilha.py --com-solucao
 	@rm -rf saida/solucoes; mkdir -p saida && cp -r "$(SOLUCOES)" saida/solucoes
 	@$(NO_JUPYTER) python -W ignore tests/testar_cenarios.py --solucoes saida/solucoes; r=$$?; rm -rf saida/solucoes; exit $$r

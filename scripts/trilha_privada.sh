@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# (prova privada) Copia para o clone os arquivos de <SOLUCOES>/trilha, roda o
+# (com as solucoes) Copia para o clone os arquivos de <SOLUCOES>/trilha, roda o
 # comando dado e apaga o que copiou.
 # Uso: bash scripts/trilha_privada.sh <SOLUCOES> <comando...>
 set -euo pipefail

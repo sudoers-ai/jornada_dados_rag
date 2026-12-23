@@ -118,7 +118,13 @@ def _etapa_2(rel):
     if faltam:
         rel.erro("aluno.chunks precisa das colunas: %s" % ", ".join(sorted(faltam)))
         return
-    docs = sql("SELECT doc_chave, versao, texto FROM aluno.documentos ORDER BY doc_chave, versao")
+    docs = sql("SELECT doc_id, doc_chave, versao, texto FROM aluno.documentos ORDER BY doc_chave, versao")
+    seus = sql("SELECT doc_id, estrategia, ordem, texto FROM aluno.chunks")
+    certos = {(int(d), est, n, p) for d, t in zip(docs["doc_id"], docs["texto"])
+              for est, corta in FORMAS.items() for n, p in enumerate(corta(t))}
+    if {(int(d), e, int(o), t) for d, e, o, t in seus.itertuples(index=False)} != certos:
+        rel.erro("ha pedaco com documento, ordem ou texto trocado",
+                 "a ordem comeca em 0 em cada documento, e o texto e o que a funcao de cortar devolveu")
     for est, corta in FORMAS.items():
         esperado = sum(len(corta(t)) for t in docs["texto"])
         n = valor("SELECT count(*) FROM aluno.chunks WHERE estrategia = '%s'" % est)
@@ -188,6 +194,16 @@ def _etapa_3(rel):
         rel.ok("as %d perguntas de teste acharam o documento certo no top-%d" % (len(perguntas), K))
 
 
+def _uma_por_pedaco(rel, tabela, etapa):
+    """Cada pedaco do indice aparece uma vez, e so uma, na tabela do aluno."""
+    ids = list(sql("SELECT chunk_id FROM aluno.%s" % tabela)["chunk_id"])
+    faltam = set(sql("SELECT chunk_id FROM aluno.indice")["chunk_id"]) - set(ids)
+    if faltam or len(ids) != len(set(ids)):
+        rel.erro("aluno.%s precisa de uma linha para cada pedaco do indice (%d faltando, %d repetidas)"
+                 % (tabela, len(faltam), len(ids) - len(set(ids))),
+                 "um documento pode ter mais de uma versao: ligue o pedaco ao documento pelo doc_id")
+
+
 # ---------------------------------------------------------------- etapa 4
 def _etapa_4(rel):
     if not _tem("indice"):
@@ -201,6 +217,7 @@ def _etapa_4(rel):
     if {"chunk_id", "classificacao"} - _colunas("acesso"):
         rel.erro("aluno.acesso precisa das colunas chunk_id e classificacao")
         return
+    _uma_por_pedaco(rel, "acesso", 4)
     # a classificacao bate com a fonte (via o documento do pedaco)?
     erradas = valor("""
         SELECT count(*) FROM aluno.acesso a
@@ -248,19 +265,15 @@ def _etapa_5(rel):
         rel.erro("aluno.vigencia precisa das colunas chunk_id e vigente")
         return
     # vigente = o documento do pedaco esta ativo E e a ultima versao da sua chave
-    erradas = valor("""
-        WITH esperado AS (
-            SELECT i.chunk_id,
-                   (d.status='ativo' AND d.versao = m.maxv) AS vigente
-            FROM aluno.indice i
-            JOIN aluno.chunks ch USING (chunk_id)
-            JOIN aluno.documentos d ON d.doc_id = ch.doc_id
-            JOIN (SELECT doc_chave, max(versao) FILTER (WHERE status='ativo') AS maxv
-                  FROM aluno.documentos GROUP BY 1) m ON m.doc_chave = d.doc_chave
-        )
-        SELECT count(*) FROM aluno.vigencia v
-        JOIN esperado e USING (chunk_id)
-        WHERE v.vigente IS DISTINCT FROM e.vigente""")
+    _uma_por_pedaco(rel, "vigencia", 5)
+    docs = sql("SELECT doc_id, doc_chave, versao, status FROM aluno.documentos")
+    valem = {}
+    for d in docs[docs["status"] == "ativo"].sort_values("versao").itertuples():
+        valem[d.doc_chave] = d.doc_id
+    doc_do = dict(sql("SELECT chunk_id, doc_id FROM aluno.chunks").itertuples(index=False))
+    seus = sql("SELECT chunk_id, vigente FROM aluno.vigencia")
+    erradas = sum(1 for c, v in seus.itertuples(index=False)
+                  if v is None or bool(v) != (doc_do.get(c) in valem.values()))
     if erradas:
         rel.erro("a vigencia de %s pedaco(s) nao bate" % erradas,
                  "vigente = documento ativo E a ultima versao da sua chave")
@@ -291,6 +304,15 @@ def _etapa_5(rel):
 
 
 # ---------------------------------------------------------------- etapa 6
+def _posicao(v):
+    """A posicao gravada pelo aluno; None quando vazia (ou nao e um numero)."""
+    try:
+        n = int(v)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return n if n > 0 else None
+
+
 def _etapa_6(rel):
     if not (_tem("acesso") and _tem("vigencia")):
         rel.erro("faca as etapas 4 e 5 primeiro (aluno.acesso e aluno.vigencia)",
@@ -302,27 +324,31 @@ def _etapa_6(rel):
                  _onde(6, "a lista resultados"))
         return
     cols = _colunas("avaliacao")
-    if {"pergunta", "doc_esperado", "encontrado"} - cols:
-        rel.erro("aluno.avaliacao precisa das colunas pergunta, doc_esperado e encontrado")
+    if {"pergunta", "doc_esperado", "encontrado", "posicao"} - cols:
+        rel.erro("aluno.avaliacao precisa das colunas pergunta, doc_esperado, encontrado e posicao")
         return
     perguntas = sql("SELECT pergunta, doc_esperado, papel FROM fonte.perguntas ORDER BY id")
-    reg = sql("SELECT pergunta, doc_esperado, encontrado FROM aluno.avaliacao")
+    reg = sql("SELECT pergunta, doc_esperado, encontrado, posicao FROM aluno.avaliacao")
     if len(reg) < len(perguntas):
         rel.erro("aluno.avaliacao tem %d perguntas, e a fonte tem %d" % (len(reg), len(perguntas)))
         return
     # a verdade: a conferencia refaz a busca (indice + acesso + vigencia)
     certos = divergentes = 0
-    mapa = {(r["pergunta"], r["doc_esperado"]): bool(r["encontrado"]) for _, r in reg.iterrows()}
+    mapa = {(r["pergunta"], r["doc_esperado"]): (bool(r["encontrado"]), _posicao(r["posicao"]))
+            for _, r in reg.iterrows()}
     for _, p in perguntas.iterrows():
-        verdade = p["doc_esperado"] in _chaves(p["pergunta"], p["papel"], k=K)
+        achados = _chaves(p["pergunta"], p["papel"], k=K)
+        verdade = p["doc_esperado"] in achados
         certos += verdade
+        verdade = (verdade, achados.index(p["doc_esperado"]) + 1 if verdade else None)
         aluno = mapa.get((p["pergunta"], p["doc_esperado"]))
         if aluno is None or aluno != verdade:
             divergentes += 1
     recall = certos / len(perguntas)
     if divergentes:
-        rel.erro("a sua coluna 'encontrado' diverge da conferencia em %d pergunta(s)" % divergentes,
-                 "o 'encontrado' e: o documento esperado esta no top-%d da busca completa?" % K)
+        rel.erro("as suas colunas 'encontrado' e 'posicao' divergem da conferencia em %d pergunta(s)" % divergentes,
+                 "o 'encontrado' e: o documento esperado esta no top-%d da busca completa?" % K,
+                 "a 'posicao' e o lugar dele nessa busca, comecando em 1; vazia quando nao achou")
     else:
         rel.ok("a sua avaliacao bate com a conferencia nas %d perguntas" % len(perguntas))
     if recall + 1e-9 < META:

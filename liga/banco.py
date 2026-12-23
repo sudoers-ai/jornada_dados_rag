@@ -54,10 +54,13 @@ def valor(consulta):
 
 
 def pronta(tabela, etapa):
-    """A tabela aluno.<tabela> nasce na «Sua vez» de uma etapa: True, ou False com o aviso."""
-    if valor("SELECT to_regclass('aluno.%s') IS NOT NULL" % tabela):
+    """A tabela aluno.<tabela> nasce na «Sua vez» de uma etapa: True quando ela já
+    tem linhas, ou False com o aviso."""
+    if (valor("SELECT to_regclass('aluno.%s') IS NOT NULL" % tabela)
+            and valor("SELECT EXISTS (SELECT 1 FROM aluno.%s)" % tabela)):
         return True
-    print("  ainda falta aluno.%s: faça a «Sua vez» da etapa %d (%s)" % (tabela, etapa, notebook(etapa)))
+    print("  aluno.%s ainda não existe ou está vazia: faça a «Sua vez» da etapa %d (%s)"
+          % (tabela, etapa, notebook(etapa)))
     return False
 
 
