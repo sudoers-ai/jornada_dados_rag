@@ -9,6 +9,8 @@ import psycopg2
 from pgvector.psycopg2 import register_vector
 from sqlalchemy import create_engine, text
 
+from liga.etapas import notebook
+
 warnings.filterwarnings("ignore", category=UserWarning)
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -49,6 +51,14 @@ def valor(consulta):
         return linha[0] if linha else None
     finally:
         con.close()
+
+
+def pronta(tabela, etapa):
+    """A tabela aluno.<tabela> nasce na «Sua vez» de uma etapa: True, ou False com o aviso."""
+    if valor("SELECT to_regclass('aluno.%s') IS NOT NULL" % tabela):
+        return True
+    print("  ainda falta aluno.%s: faça a «Sua vez» da etapa %d (%s)" % (tabela, etapa, notebook(etapa)))
+    return False
 
 
 class ErroNoBanco(Exception):

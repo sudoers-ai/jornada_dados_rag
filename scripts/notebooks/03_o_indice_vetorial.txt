@@ -8,38 +8,52 @@ Agora os pedaços viram **vetores**. Cada pedaço passa pelo modelo de embedding
 números com o tipo `vector` do **pgvector**. Buscar é achar os vetores mais
 **perto** do vetor da pergunta — a distância do cosseno, o operador `<=>`.
 === code
-from liga import executar, sql, vetores, buscar, DIM, MODELO
+from liga import executar, sql, vetores, buscar, pronta, DIM, MODELO
 from liga.banco import conexao
 print("modelo:", MODELO, "| dimensoes:", DIM)
 === md
-## 3.1 A tabela do índice
+## 3.1 Os pedaços que entram no índice
 
 Vamos indexar os pedaços da forma `estrutura` (um parágrafo por pedaço).
 === code
-executar("""
-DROP TABLE IF EXISTS aluno.indice CASCADE;
-CREATE TABLE aluno.indice (
-  chunk_id int PRIMARY KEY, doc_chave text, texto text, vetor vector(384));
-""")
+chunks = None
+if pronta("chunks", 2):
+    chunks = sql("SELECT chunk_id, doc_chave, texto FROM aluno.chunks WHERE estrategia='estrutura' ORDER BY chunk_id")
+    print(len(chunks), "pedacos para indexar")
 === md
 ## 3.2 Gerar os embeddings
 
 `vetores(lista)` devolve um vetor por texto, já normalizado. O mesmo texto dá
 sempre o mesmo vetor — não há sorteio.
+
+## ✍️ Sua vez
+
+Gere os embeddings: `matriz` tem **um vetor para cada linha de `chunks`**, na mesma ordem,
+feito a partir do **texto** do pedaço.
 === code
-chunks = sql("SELECT chunk_id, doc_chave, texto FROM aluno.chunks WHERE estrategia='estrutura' ORDER BY chunk_id")
-matriz = vetores(chunks["texto"].tolist())
-con = conexao(); cur = con.cursor()
-for (cid, chave, texto), v in zip(chunks.itertuples(index=False), matriz):
-    cur.execute("INSERT INTO aluno.indice (chunk_id, doc_chave, texto, vetor) VALUES (%s,%s,%s,%s)",
-                (int(cid), chave, texto, v))
-con.close()
-print(len(chunks), "pedacos indexados")
+# SUA VEZ (etapa 3): um vetor por pedaço de `chunks`, na mesma ordem
+matriz = None
+=== code
+if matriz is None or chunks is None:
+    print("a matriz ainda está vazia: preencha a célula «Sua vez» acima e rode de novo")
+else:
+    executar("""
+    DROP TABLE IF EXISTS aluno.indice CASCADE;
+    CREATE TABLE aluno.indice (
+      chunk_id int PRIMARY KEY, doc_chave text, texto text, vetor vector(384));
+    """)
+    con = conexao(); cur = con.cursor()
+    for (cid, chave, texto), v in zip(chunks.itertuples(index=False), matriz):
+        cur.execute("INSERT INTO aluno.indice (chunk_id, doc_chave, texto, vetor) VALUES (%s,%s,%s,%s)",
+                    (int(cid), chave, texto, v))
+    con.close()
+    print(len(chunks), "pedacos indexados")
 === md
 ## 3.3 Experimente buscar
 === code
-for r in buscar("como faço uma troca de produto?", "cliente"):
-    print(round(r["distancia"], 3), r["doc_chave"], "->", r["texto"][:70].replace(chr(10)," "))
+if pronta("indice", 3):
+    for r in buscar("como faço uma troca de produto?", "cliente"):
+        print(round(r["distancia"], 3), r["doc_chave"], "->", r["texto"][:70].replace(chr(10)," "))
 === md
 ## 3.4 A prova
 
@@ -49,7 +63,7 @@ o documento certo entre os três primeiros resultados.
 from liga import conferir
 conferir(3)
 === md
-## Sua vez
+## Para pensar
 
 Rode `buscar("qual o prazo de entrega?", "cliente")`. Em uma frase: por que o
 pedaço certo vem em primeiro, mesmo sem as palavras exatas da pergunta?
@@ -60,3 +74,4 @@ from liga import RAIZ
 os.makedirs(os.path.join(RAIZ, "respostas"), exist_ok=True)
 open(os.path.join(RAIZ, "respostas", "etapa3.md"), "w").write(resposta)
 print("guardado em respostas/etapa3.md")
+

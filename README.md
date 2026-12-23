@@ -46,7 +46,8 @@ repositório é leve e **cabe numa máquina de 8 GB**.
                                                     verificação (6): recall@k
 ```
 
-1. **Cada etapa é um notebook guiado**, com um roteiro passo a passo em `trilha/`.
+1. **Cada etapa é um notebook guiado**, com um roteiro passo a passo em `trilha/`. A aula vem pronta,
+   e cada notebook deixa uma parte para você escrever, na célula que começa com `# SUA VEZ`.
 2. **Toda etapa termina com uma prova.** Os dados e o modelo são fixos: a prova refaz a busca na sua
    máquina e exige o mesmo resultado em qualquer máquina.
 3. **Um placar mostra o seu avanço**: `make progresso`.

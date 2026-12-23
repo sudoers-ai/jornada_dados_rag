@@ -7,7 +7,7 @@ O modelo de embeddings não lê um documento inteiro: ele lê **pedaços** (chun
 Como cortar muda o que a busca encontra. Você vai cortar cada documento de
 **três formas** e, mais tarde, medir qual recupera melhor.
 === code
-from liga import executar, sql
+from liga import executar, sql, pronta
 from liga.cortar import FORMAS, fixo, sobreposto, estrutura
 from liga.banco import conexao
 === md
@@ -19,35 +19,49 @@ from liga.banco import conexao
 | `sobreposto` | janelas de 240 que se repetem em 80 caracteres (não perde a emenda) |
 | `estrutura` | pela estrutura do documento: cada parágrafo é um pedaço |
 === code
-exemplo = sql("SELECT texto FROM aluno.documentos WHERE doc_chave='faq' LIMIT 1")["texto"][0]
-print("fixo:", len(fixo(exemplo)), "| sobreposto:", len(sobreposto(exemplo)), "| estrutura:", len(estrutura(exemplo)))
+docs = None
+if pronta("documentos", 1):
+    docs = sql("SELECT doc_id, doc_chave, texto FROM aluno.documentos ORDER BY doc_id")
+    exemplo = docs[docs["doc_chave"] == "faq"]["texto"].iloc[0]
+    print("fixo:", len(fixo(exemplo)), "| sobreposto:", len(sobreposto(exemplo)), "| estrutura:", len(estrutura(exemplo)))
 === md
 ## 2.2 Cortar todos os documentos
+
+## ✍️ Sua vez
+
+Corte **cada documento** de `docs` nas **três formas** e junte tudo na lista `pedacos`.
+`FORMAS` é um dicionário: o nome da forma e a função que corta um texto e devolve a lista
+de pedaços. Cada item da sua lista é uma tupla
+`(doc_id, doc_chave, estrategia, ordem, texto)`, em que `estrategia` é o nome da forma e
+`ordem` é a posição do pedaço no documento, começando em 0.
 === code
-executar("""
-DROP TABLE IF EXISTS aluno.chunks CASCADE;
-CREATE TABLE aluno.chunks (
-  chunk_id serial PRIMARY KEY, doc_id int, doc_chave text,
-  estrategia text, ordem int, texto text);
-""")
+# SUA VEZ (etapa 2): uma tupla (doc_id, doc_chave, estrategia, ordem, texto) por pedaço
+pedacos = []
 === code
-docs = sql("SELECT doc_id, doc_chave, texto FROM aluno.documentos ORDER BY doc_id")
-con = conexao(); cur = con.cursor()
-for _, d in docs.iterrows():
-    for estrategia, corta in FORMAS.items():
-        for ordem, pedaco in enumerate(corta(d["texto"])):
-            cur.execute("""INSERT INTO aluno.chunks (doc_id, doc_chave, estrategia, ordem, texto)
-                           VALUES (%s,%s,%s,%s,%s)""",
-                        (int(d["doc_id"]), d["doc_chave"], estrategia, ordem, pedaco))
-con.close()
-sql("SELECT estrategia, count(*) AS pedacos, round(avg(length(texto))) AS tamanho_medio FROM aluno.chunks GROUP BY 1 ORDER BY 1")
+if not pedacos:
+    print("a lista de pedaços está vazia: preencha a célula «Sua vez» acima e rode de novo")
+else:
+    executar("""
+    DROP TABLE IF EXISTS aluno.chunks CASCADE;
+    CREATE TABLE aluno.chunks (
+      chunk_id serial PRIMARY KEY, doc_id int, doc_chave text,
+      estrategia text, ordem int, texto text);
+    """)
+    con = conexao(); cur = con.cursor()
+    for doc_id, doc_chave, estrategia, ordem, texto in pedacos:
+        cur.execute("""INSERT INTO aluno.chunks (doc_id, doc_chave, estrategia, ordem, texto)
+                       VALUES (%s,%s,%s,%s,%s)""",
+                    (int(doc_id), doc_chave, estrategia, int(ordem), texto))
+    con.close()
+=== code
+sql("SELECT estrategia, count(*) AS pedacos, round(avg(length(texto))) AS tamanho_medio FROM aluno.chunks GROUP BY 1 ORDER BY 1") if pronta("chunks", 2) else None
 === md
 ## 2.3 A prova
 === code
 from liga import conferir
 conferir(2)
 === md
-## Sua vez
+## Para pensar
 
 Olhe um documento cortado nas três formas (`SELECT ... FROM aluno.chunks WHERE
 doc_chave='politica_troca'`). Em uma frase: quando a sobreposição ajuda a busca?
@@ -58,3 +72,4 @@ from liga import RAIZ
 os.makedirs(os.path.join(RAIZ, "respostas"), exist_ok=True)
 open(os.path.join(RAIZ, "respostas", "etapa2.md"), "w").write(resposta)
 print("guardado em respostas/etapa2.md")
+

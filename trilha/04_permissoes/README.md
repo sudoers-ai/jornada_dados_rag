@@ -16,9 +16,17 @@ O índice guarda tudo junto — inclusive o **manual interno**, que não pode va
 ## ▶️ Passo a passo
 
 1. Abra o `04_permissoes.ipynb`.
-2. Seção **4.1**: crie `aluno.acesso`, ligando cada pedaço à classificação do seu documento.
+2. Seção **4.1**, a sua **Sua vez**: escreva a consulta que liga cada pedaço à classificação do seu documento. Ela vira `aluno.acesso`.
 3. Seção **4.2**: faça a mesma pergunta interna como `cliente` e como `interno`. Veja o manual sumir para o cliente.
 4. Rode a **4.3** (a conferência).
+
+## ✍️ Sua vez
+
+A célula que começa com `# SUA VEZ` vem em branco: é a sua parte.
+
+Escrever em `consulta_acesso` o `SELECT` que liga cada pedaço do índice à classificação do documento de onde saiu (`chunk_id`, `classificacao`). A célula seguinte cria `aluno.acesso`.
+
+Sem a consulta, a etapa não fecha.
 
 ## ✅ A prova
 
@@ -36,7 +44,7 @@ make conferir e=4
 
 ## 🧪 Experimente errar
 
-Mude a classificação do manual para `publico` em `aluno.acesso` e confira de novo. O que a prova acusa? Volte rodando de novo o notebook da etapa.
+Mude a classificação do manual para `publico` em `aluno.acesso` e confira de novo. O que a prova acusa? Volte rodando de novo o notebook da etapa, com a sua consulta.
 
 ## ✅ Antes de seguir
 

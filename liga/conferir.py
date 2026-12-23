@@ -23,7 +23,7 @@ import sys
 
 from liga.banco import A, C, F, N, R, V, conexao, sql, valor
 from liga.cortar import FORMAS
-from liga.etapas import ETAPAS, pasta
+from liga.etapas import ETAPAS, notebook, pasta
 
 ESTRATEGIA_INDICE = "estrutura"   # a forma de cortar que a trilha indexa (etapa 3)
 K = 3                              # quantos resultados a busca traz
@@ -44,6 +44,10 @@ class _Relatorio:
             self.linhas.append("       %s" % d)
 
 
+def _onde(etapa, nome):
+    return "preencha %s na célula «Sua vez» de %s e rode o notebook até o fim" % (nome, notebook(etapa))
+
+
 def _tem(tabela):
     return bool(valor("SELECT to_regclass('aluno.%s') IS NOT NULL" % tabela))
 
@@ -57,7 +61,8 @@ def _colunas(tabela):
 def _etapa_1(rel):
     if not _tem("documentos"):
         rel.erro("ainda nao existe aluno.documentos",
-                 "a etapa 1 le fonte.arquivos, extrai o texto e grava os documentos")
+                 "a etapa 1 le fonte.arquivos, extrai o texto e grava os documentos",
+                 _onde(1, "a lista escolhidos"))
         return
     cols = _colunas("documentos")
     faltam = {"doc_id", "doc_chave", "versao", "publicado_em", "classificacao", "texto"} - cols
@@ -71,7 +76,7 @@ def _etapa_1(rel):
     if n != esperado or dups:
         rel.erro("sao %d documentos distintos (chave + versao) na fonte, e aluno.documentos tem %d%s"
                  % (esperado, n, " com duplicata" if dups else ""),
-                 "o arquivo repetido (politica_troca_v2_copia) entra uma vez so")
+                 "o arquivo repetido entra uma vez so", _onde(1, "a lista escolhidos"))
     else:
         rel.ok("%d documentos, um por versao, sem duplicata" % n)
     sem = valor("SELECT count(*) FROM aluno.documentos WHERE versao IS NULL OR publicado_em IS NULL")
@@ -101,11 +106,12 @@ def _etapa_1(rel):
 # ---------------------------------------------------------------- etapa 2
 def _etapa_2(rel):
     if not _tem("documentos"):
-        rel.erro("faca a etapa 1 primeiro (aluno.documentos nao existe)")
+        rel.erro("faca a etapa 1 primeiro (aluno.documentos nao existe)", _onde(1, "a lista escolhidos"))
         return
     if not _tem("chunks"):
         rel.erro("ainda nao existe aluno.chunks",
-                 "a etapa 2 corta cada documento de tres formas: fixo, sobreposto e estrutura")
+                 "a etapa 2 corta cada documento de tres formas: fixo, sobreposto e estrutura",
+                 _onde(2, "a lista pedacos"))
         return
     cols = _colunas("chunks")
     faltam = {"doc_id", "chunk_id", "doc_chave", "estrategia", "ordem", "texto"} - cols
@@ -144,11 +150,12 @@ def _textos(pergunta, papel="interno", k=K, acesso=True, vigencia=True):
 # ---------------------------------------------------------------- etapa 3
 def _etapa_3(rel):
     if not _tem("chunks"):
-        rel.erro("faca a etapa 2 primeiro (aluno.chunks nao existe)")
+        rel.erro("faca a etapa 2 primeiro (aluno.chunks nao existe)", _onde(2, "a lista pedacos"))
         return
     if not _tem("indice"):
         rel.erro("ainda nao existe aluno.indice",
-                 "a etapa 3 gera os embeddings dos pedacos '%s' e os guarda como vetor" % ESTRATEGIA_INDICE)
+                 "a etapa 3 gera os embeddings dos pedacos '%s' e os guarda como vetor" % ESTRATEGIA_INDICE,
+                 _onde(3, "matriz"))
         return
     cols = _colunas("indice")
     faltam = {"chunk_id", "doc_chave", "texto", "vetor"} - cols
@@ -184,11 +191,12 @@ def _etapa_3(rel):
 # ---------------------------------------------------------------- etapa 4
 def _etapa_4(rel):
     if not _tem("indice"):
-        rel.erro("faca a etapa 3 primeiro (aluno.indice nao existe)")
+        rel.erro("faca a etapa 3 primeiro (aluno.indice nao existe)", _onde(3, "matriz"))
         return
     if not _tem("acesso"):
         rel.erro("ainda nao existe aluno.acesso",
-                 "a etapa 4 propaga a classificacao de cada documento para os seus pedacos")
+                 "a etapa 4 propaga a classificacao de cada documento para os seus pedacos",
+                 _onde(4, "consulta_acesso"))
         return
     if {"chunk_id", "classificacao"} - _colunas("acesso"):
         rel.erro("aluno.acesso precisa das colunas chunk_id e classificacao")
@@ -229,11 +237,12 @@ def _etapa_4(rel):
 # ---------------------------------------------------------------- etapa 5
 def _etapa_5(rel):
     if not _tem("indice"):
-        rel.erro("faca a etapa 3 primeiro (aluno.indice nao existe)")
+        rel.erro("faca a etapa 3 primeiro (aluno.indice nao existe)", _onde(3, "matriz"))
         return
     if not _tem("vigencia"):
         rel.erro("ainda nao existe aluno.vigencia",
-                 "a etapa 5 marca como vigente so a ultima versao de cada documento ativo")
+                 "a etapa 5 marca como vigente so a ultima versao de cada documento ativo",
+                 _onde(5, "consulta_vigencia"))
         return
     if {"chunk_id", "vigente"} - _colunas("vigencia"):
         rel.erro("aluno.vigencia precisa das colunas chunk_id e vigente")
@@ -284,11 +293,13 @@ def _etapa_5(rel):
 # ---------------------------------------------------------------- etapa 6
 def _etapa_6(rel):
     if not (_tem("acesso") and _tem("vigencia")):
-        rel.erro("faca as etapas 4 e 5 primeiro (aluno.acesso e aluno.vigencia)")
+        rel.erro("faca as etapas 4 e 5 primeiro (aluno.acesso e aluno.vigencia)",
+                 _onde(4, "consulta_acesso"), _onde(5, "consulta_vigencia"))
         return
     if not _tem("avaliacao"):
         rel.erro("ainda nao existe aluno.avaliacao",
-                 "a etapa 6 roda as perguntas de teste e marca se o documento esperado foi achado")
+                 "a etapa 6 roda as perguntas de teste e marca se o documento esperado foi achado",
+                 _onde(6, "a lista resultados"))
         return
     cols = _colunas("avaliacao")
     if {"pergunta", "doc_esperado", "encontrado"} - cols:

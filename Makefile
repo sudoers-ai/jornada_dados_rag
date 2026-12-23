@@ -108,7 +108,7 @@ buscar:      ## faz uma pergunta ao seu indice vetorial (make buscar q="como tro
 notebooks:   ## (manutencao) gera notebooks/*.ipynb a partir de scripts/notebooks/*.txt
 	@$(NO_JUPYTER) python scripts/gerar_notebooks.py
 
-testar-trilha: ## (manutencao) executa todos os notebooks, em ordem, e confere
+testar-trilha: ## (manutencao) executa os notebooks como o aluno os recebe: cada etapa reprova
 	@$(PY) tests/testar_trilha.py $(args)
 
 testar-voltar: ## (manutencao) parar, subir e recarregar nao apagam o que o aluno criou no banco
@@ -160,6 +160,7 @@ testar-sem-solucao: ## (prova publica) etapas e chamados reprovam sem nada feito
 	@bash scripts/esperar.sh
 	@$(MAKE) --no-print-directory carregar
 	@$(PY) tests/testar_trilha.py --so-reprova
+	@$(PY) tests/testar_trilha.py
 	@$(NO_JUPYTER) python -W ignore tests/testar_cenarios.py
 	@$(MAKE) --no-print-directory testar-voltar
 	@$(MAKE) --no-print-directory testar-docs
