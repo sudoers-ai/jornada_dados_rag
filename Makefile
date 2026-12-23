@@ -31,8 +31,8 @@ $(shell [ -f .env ] || cp .env.example .env 2>/dev/null)
 -include .env
 export PORTA_POSTGRES PORTA_JUPYTER
 
-.PHONY: ajuda verificar instalar subir carregar status derruba limpar logs consertar diagnostico \
-        enderecos psql conferir progresso gabarito recomecar buscar notebooks testar-trilha testar-docs \
+.PHONY: testar-voltar ajuda verificar instalar subir carregar status derruba limpar logs consertar diagnostico \
+        enderecos psql conferir progresso recomecar buscar notebooks testar-trilha testar-docs \
         cenario dica cenarios rodar testar-cenarios testar-sem-solucao testar-com-solucao
 
 ajuda:  ## mostra esta ajuda
@@ -51,7 +51,7 @@ subir: .liga.lock liga-aviso ## sobe tudo e carrega os dados na primeira vez
 	$(DC) up -d
 	@echo "aguardando os containers ficarem prontos..."
 	@bash scripts/esperar.sh
-	@$(NO_JUPYTER) bash carga/carregar.sh
+	@$(NO_JUPYTER) bash carga/carregar.sh --se-preciso
 	@$(MAKE) --no-print-directory enderecos
 	@echo "  Continue em trilha/01_os_documentos/README.md"
 	@echo ""
@@ -96,10 +96,6 @@ progresso:   ## o seu placar na trilha
 	@bash scripts/esperar.sh
 	@$(PY) -m liga.progresso
 
-gabarito:    ## executa por voce o notebook de uma etapa (make gabarito e=4)
-	@test -n "$(e)" || (echo "uso: make gabarito e=<numero da etapa>" && exit 1)
-	@$(PY) -m liga.gabarito $(e)
-
 recomecar:   ## apaga o SEU trabalho (schema aluno) para refazer a trilha do zero
 	@$(PY) -m liga.limpar
 
@@ -115,9 +111,19 @@ notebooks:   ## (manutencao) gera notebooks/*.ipynb a partir de scripts/notebook
 testar-trilha: ## (manutencao) executa todos os notebooks, em ordem, e confere
 	@$(PY) tests/testar_trilha.py $(args)
 
+testar-voltar: ## (manutencao) parar, subir e recarregar nao apagam o que o aluno criou no banco
+	@$(PY) tests/testar_voltar.py antes
+	@$(MAKE) --no-print-directory derruba
+	@$(MAKE) --no-print-directory subir
+	@$(PY) tests/testar_voltar.py depois
+	@$(MAKE) --no-print-directory carregar
+	@$(PY) tests/testar_voltar.py depois
+	@$(PY) tests/testar_voltar.py apagar
+
 testar-docs: ## (manutencao) sentinela da familia + links, comandos e notebooks da documentacao
 	@python3 checar_familia.py
 	@python3 tests/conferir_docs.py
+	@python3 tests/test_travou_antes.py
 	@$(MAKE) --no-print-directory conferir-videos
 
 # ---------------------------------------------------------- chamados do dia a dia
@@ -152,14 +158,16 @@ testar-sem-solucao: ## (prova publica) etapas e chamados reprovam sem nada feito
 	  echo ""; exit 1; }
 	@$(MAKE) --no-print-directory subir
 	@bash scripts/esperar.sh
+	@$(MAKE) --no-print-directory carregar
 	@$(PY) tests/testar_trilha.py --so-reprova
 	@$(NO_JUPYTER) python -W ignore tests/testar_cenarios.py
+	@$(MAKE) --no-print-directory testar-voltar
 	@$(MAKE) --no-print-directory testar-docs
 
 testar-com-solucao: subir ## (prova privada) aplica as solucoes: aprovam, e as erradas reprovam (SOLUCOES=<pasta>)
 	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=<pasta das solucoes>" && exit 1)
 	@test -d "$(SOLUCOES)" || { echo "  A pasta das solucoes nao existe: $(SOLUCOES)"; exit 1; }
-	@bash scripts/esperar.sh
-	@$(PY) tests/testar_trilha.py
+	@$(MAKE) --no-print-directory carregar
+	@bash scripts/trilha_privada.sh "$(SOLUCOES)" $(PY) tests/testar_trilha.py
 	@rm -rf saida/solucoes; mkdir -p saida && cp -r "$(SOLUCOES)" saida/solucoes
 	@$(NO_JUPYTER) python -W ignore tests/testar_cenarios.py --solucoes saida/solucoes; r=$$?; rm -rf saida/solucoes; exit $$r

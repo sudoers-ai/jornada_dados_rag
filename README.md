@@ -50,7 +50,7 @@ repositório é leve e **cabe numa máquina de 8 GB**.
 2. **Toda etapa termina com uma prova.** Os dados e o modelo são fixos: a prova refaz a busca na sua
    máquina e exige o mesmo resultado em qualquer máquina.
 3. **Um placar mostra o seu avanço**: `make progresso`.
-4. **Travou?** `make gabarito e=N` executa o notebook da etapa por você.
+4. 🧭 **Travou?** Não há gabarito para baixar: os tokens de conhecimento vêm do que você mesmo resolve. Leia o «FAQ» do curso, rode `make conferir e=N` para ver o que falta e peça ajuda na **Recepção** da Liga (o grupo em que você entra pelo link que o Cogno te envia no privado ao entrar na Liga): cole essa saída e marque o Oráculo. Os colegas ajudam, e o Cogno responde com uma dica enigmática, nunca com a resposta pronta.
 
 ---
 
@@ -149,7 +149,6 @@ para resolver, sem a causa dada.
 | `make status` | onde eu parei? containers e placar |
 | `make conferir e=3` | a prova de uma etapa |
 | `make buscar q="como troco um produto?"` | pergunte ao seu índice |
-| `make gabarito e=3` | executa o notebook da etapa por você |
 | `make diagnostico` | junta tudo para o instrutor te ajudar |
 
 Veja também o **[FAQ](./docs/faq.md)**, os **[comandos](./docs/comandos.md)**, o

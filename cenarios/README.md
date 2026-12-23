@@ -19,8 +19,8 @@ O estado do aluno fica em `.cenarios.json` e na pasta `chamados/`, os dois fora 
 
 ## As regras
 
-* **Nenhum atalho resolve.** O defeito está no script do chamado (`chamados/<c>.py`); nem
-  `make gabarito` nem `make carregar` o consertam.
+* **Nenhum atalho resolve.** O defeito está no script do chamado (`chamados/<c>.py`); o
+  `make carregar` não o conserta.
 * **Só vale com o chamado aberto:** sem o `make cenario`, o `make conferir c=` reprova.
 * **A conferência olha o resultado** (o índice do assistente), e refaz a busca na máquina
   do aluno — o modelo tem pesos fixos, então o resultado é o mesmo em qualquer máquina.
