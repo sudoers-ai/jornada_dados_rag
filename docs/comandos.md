@@ -19,6 +19,7 @@
 | `make psql` | `psql` no container `jornada_dados_rag_postgres` | consultar o banco |
 | `make logs s=jupyter` | `docker compose logs -f jupyter` | log de um serviço |
 | `make recomecar` | `python -m liga.limpar` | apaga o **seu** trabalho (schema aluno) |
+| `make carregar` | `carga/carregar.sh` | recarrega o corpus (schema `fonte`); o seu trabalho fica |
 | `make carregar args=--limpar` | `carga/carregar.sh --limpar` | recarrega o corpus e zera o schema aluno |
 | `make derruba` | `docker compose down` | para tudo, **mantendo** o trabalho |
 | `make limpar` | `bash scripts/limpar.sh` (`docker compose down -v`) | pede `SIM` e **apaga** o banco |
@@ -31,4 +32,5 @@
 | `make notebooks` | `scripts/gerar_notebooks.py` | manutenção: gera os `.ipynb` |
 | `make testar-trilha` | `tests/testar_trilha.py` | manutenção: roda tudo (**apaga** o seu trabalho) |
 | `make testar-cenarios` | `tests/testar_cenarios.py` | manutenção: abre e confere os chamados |
+| `make testar-voltar` | `tests/testar_voltar.py` | manutenção: parar e subir de novo não apaga nada do banco |
 | `make testar-docs` | `checar_familia.py` e `tests/conferir_docs.py` | manutenção: sentinela da família, links e comandos |
