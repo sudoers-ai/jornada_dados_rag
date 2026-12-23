@@ -16,10 +16,18 @@ Documento muda. Saiu a versão 2 da política de troca; a promoção de natal ve
 ## ▶️ Passo a passo
 
 1. Abra o `05_frescor.ipynb`.
-2. Seção **5.1**: crie `aluno.vigencia` — vigente = documento ativo **e** última versão da sua chave.
+2. Seção **5.1**, a sua **Sua vez**: escreva a consulta da vigência (vigente = documento ativo **e** última versão da sua chave). Ela vira `aluno.vigencia`.
 3. Seção **5.2**: registre a versão do índice em `aluno.indice_versao`.
 4. Seção **5.3**: busque "quantos dias para trocar": tem de vir a versão vigente (30 dias), não a vencida (7 dias).
 5. Rode a **5.4** (a conferência).
+
+## ✍️ Sua vez
+
+A célula que começa com `# SUA VEZ` vem em branco: é a sua parte.
+
+Escrever em `consulta_vigencia` o `SELECT` que marca, para cada pedaço do índice, se ele está `vigente` (`chunk_id`, `vigente`). A célula seguinte cria `aluno.vigencia` e registra a versão do índice.
+
+Sem a consulta, a etapa não fecha.
 
 ## ✅ A prova
 

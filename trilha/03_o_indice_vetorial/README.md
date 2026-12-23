@@ -16,10 +16,18 @@ Aqui os pedaços viram **vetores**: o modelo de embeddings transforma cada peda�
 ## ▶️ Passo a passo
 
 1. Abra o `03_o_indice_vetorial.ipynb`.
-2. Seção **3.1**: crie a tabela `aluno.indice` com a coluna `vetor vector(384)`.
-3. Seção **3.2**: gere os embeddings dos pedaços `estrutura` e grave.
+2. Seção **3.1**: separe os pedaços da forma `estrutura`.
+3. Seção **3.2**, a sua **Sua vez**: gere os embeddings; a célula seguinte grava em `aluno.indice`, com a coluna `vetor vector(384)`.
 4. Seção **3.3**: experimente `buscar(...)` e veja a distância subir conforme o resultado se afasta.
 5. Rode a **3.4** (a conferência): as perguntas de teste têm de achar o documento certo.
+
+## ✍️ Sua vez
+
+A célula que começa com `# SUA VEZ` vem em branco: é a sua parte.
+
+Preencher `matriz`: os embeddings dos pedaços de `chunks`, um vetor por linha, na mesma ordem. A célula seguinte grava `aluno.indice`.
+
+Sem os vetores, a etapa não fecha.
 
 ## ✅ A prova
 

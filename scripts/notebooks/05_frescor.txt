@@ -7,61 +7,67 @@ Documento muda. Sai uma versão nova da política; uma promoção vence. O índi
 precisa refletir **o que vale hoje**: a versão antiga e o documento arquivado
 têm de **sumir do resultado**, sem apagar o histórico.
 === code
-from liga import executar, sql, buscar
+from liga import executar, sql, buscar, pronta
 === md
 ## 5.1 O que está vigente
 
 Vigente = o documento está **ativo** e é a **última versão** da sua chave. A
 política de troca tem duas versões: só a v2 vale. A promoção de natal está
 arquivada: nenhuma versão dela vale.
+
+## ✍️ Sua vez
+
+Escreva em `consulta_vigencia` o texto de um `SELECT` que devolve, para **cada pedaço do
+índice**, as colunas `chunk_id` e `vigente` (verdadeiro ou falso), pela regra acima. Os dados
+estão em `aluno.indice`, `aluno.chunks` e `aluno.documentos` (colunas `doc_chave`,
+`versao` e `status`, que é `'ativo'` ou outro). A célula seguinte cria `aluno.vigencia`.
 === code
-executar("""
-DROP TABLE IF EXISTS aluno.vigencia CASCADE;
-CREATE TABLE aluno.vigencia AS
-WITH maxv AS (
-  SELECT doc_chave, max(versao) FILTER (WHERE status='ativo') AS maxv
-  FROM aluno.documentos GROUP BY 1)
-SELECT i.chunk_id,
-       (d.status = 'ativo' AND d.versao = m.maxv) AS vigente
-FROM aluno.indice i
-JOIN aluno.chunks ch USING (chunk_id)
-JOIN aluno.documentos d ON d.doc_id = ch.doc_id
-JOIN maxv m ON m.doc_chave = d.doc_chave;
-""")
+# SUA VEZ (etapa 5): um SELECT (texto) com chunk_id e vigente de cada pedaço do índice
+consulta_vigencia = None
+=== code
+criou_vigencia = False
+if consulta_vigencia is None:
+    print("falta a consulta: preencha a célula «Sua vez» acima e rode de novo")
+elif pronta("indice", 3):
+    executar("DROP TABLE IF EXISTS aluno.vigencia CASCADE; CREATE TABLE aluno.vigencia AS " + consulta_vigencia)
+    criou_vigencia = True
+=== code
 sql("""SELECT d.doc_chave, d.versao, d.status, v.vigente, count(*) AS pedacos
        FROM aluno.vigencia v JOIN aluno.chunks ch USING (chunk_id)
        JOIN aluno.documentos d ON d.doc_id = ch.doc_id
-       GROUP BY 1,2,3,4 ORDER BY 1,2""")
+       GROUP BY 1,2,3,4 ORDER BY 1,2""") if pronta("vigencia", 5) else None
 === md
 ## 5.2 A versão do índice
 
 Toda vez que o índice muda (nova versão, exclusão), registramos um número de
 versão. Assim dá para saber **quando** o índice ficou como está.
 === code
-executar("""
-DROP TABLE IF EXISTS aluno.indice_versao CASCADE;
-CREATE TABLE aluno.indice_versao (
-  versao serial PRIMARY KEY, gerado_em timestamptz DEFAULT now(), observacao text);
-INSERT INTO aluno.indice_versao (observacao)
-VALUES ('indice vigente: v2 da politica, sem a promocao arquivada');
-""")
-sql("SELECT * FROM aluno.indice_versao")
+if criou_vigencia:
+    executar("""
+    DROP TABLE IF EXISTS aluno.indice_versao CASCADE;
+    CREATE TABLE aluno.indice_versao (
+      versao serial PRIMARY KEY, gerado_em timestamptz DEFAULT now(), observacao text);
+    INSERT INTO aluno.indice_versao (observacao)
+    VALUES ('vigencia aplicada ao indice');
+    """)
+sql("SELECT * FROM aluno.indice_versao") if pronta("indice_versao", 5) else None
 === md
 ## 5.3 A busca já traz só o que vale
 === code
-print("politica de troca (vigente = 30 dias):")
-for r in buscar("quantos dias para trocar um produto?", "cliente"):
-    print("  ", r["doc_chave"], "->", r["texto"][:70].replace(chr(10)," "))
-print("promocao de natal (arquivada, nao deve aparecer):")
-for r in buscar("promocao de frete gratis de natal", "cliente", k=5):
-    print("  ", r["doc_chave"])
+if pronta("vigencia", 5):
+    print("politica de troca:")
+    for r in buscar("quantos dias para trocar um produto?", "cliente"):
+        print("  ", r["doc_chave"], "->", r["texto"][:70].replace(chr(10)," "))
+    print("promocao de natal (arquivada, nao deve aparecer):")
+    for r in buscar("promocao de frete gratis de natal", "cliente", k=5):
+        print("  ", r["doc_chave"])
 === md
 ## 5.4 A prova
 === code
 from liga import conferir
 conferir(5)
 === md
-## Sua vez
+## Para pensar
 
 Em uma frase: por que marcar como "não vigente" é melhor do que **apagar** os
 pedaços da versão antiga?
@@ -72,3 +78,4 @@ from liga import RAIZ
 os.makedirs(os.path.join(RAIZ, "respostas"), exist_ok=True)
 open(os.path.join(RAIZ, "respostas", "etapa5.md"), "w").write(resposta)
 print("guardado em respostas/etapa5.md")
+

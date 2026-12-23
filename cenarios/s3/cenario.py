@@ -20,13 +20,12 @@ def desfazer():
 
 
 def _dados():
-    return sql("""
-        SELECT ch.chunk_id, ch.doc_chave, ch.classificacao, ch.texto,
-               (ch.status='ativo' AND ch.versao = m.maxv) AS vigente_ok
-        FROM chamados.chunks ch
-        JOIN (SELECT doc_chave, max(versao) FILTER (WHERE status='ativo') AS maxv
-              FROM chamados.chunks GROUP BY 1) m USING (doc_chave)
-        ORDER BY ch.chunk_id""")
+    df = sql("SELECT chunk_id, doc_chave, classificacao, texto, versao, status"
+             " FROM chamados.chunks ORDER BY chunk_id")
+    ativos = df[df["status"] == "ativo"]
+    ultima = ativos.groupby("doc_chave")["versao"].max()
+    df["vigente_ok"] = (df["status"] == "ativo") & (df["versao"] == df["doc_chave"].map(ultima))
+    return df
 
 
 def _montar(variante):

@@ -108,7 +108,7 @@ buscar:      ## faz uma pergunta ao seu indice vetorial (make buscar q="como tro
 notebooks:   ## (manutencao) gera notebooks/*.ipynb a partir de scripts/notebooks/*.txt
 	@$(NO_JUPYTER) python scripts/gerar_notebooks.py
 
-testar-trilha: ## (manutencao) executa todos os notebooks, em ordem, e confere
+testar-trilha: ## (manutencao) executa os notebooks como o aluno os recebe: cada etapa reprova
 	@$(PY) tests/testar_trilha.py $(args)
 
 testar-voltar: ## (manutencao) parar, subir e recarregar nao apagam o que o aluno criou no banco
@@ -160,14 +160,15 @@ testar-sem-solucao: ## (prova publica) etapas e chamados reprovam sem nada feito
 	@bash scripts/esperar.sh
 	@$(MAKE) --no-print-directory carregar
 	@$(PY) tests/testar_trilha.py --so-reprova
+	@$(PY) tests/testar_trilha.py
 	@$(NO_JUPYTER) python -W ignore tests/testar_cenarios.py
 	@$(MAKE) --no-print-directory testar-voltar
 	@$(MAKE) --no-print-directory testar-docs
 
-testar-com-solucao: subir ## (prova privada) aplica as solucoes: aprovam, e as erradas reprovam (SOLUCOES=<pasta>)
+testar-com-solucao: subir ## aplica as solucoes: aprovam, e as erradas reprovam (SOLUCOES=<pasta>)
 	@test -n "$(SOLUCOES)" || (echo "uso: make testar-com-solucao SOLUCOES=<pasta das solucoes>" && exit 1)
 	@test -d "$(SOLUCOES)" || { echo "  A pasta das solucoes nao existe: $(SOLUCOES)"; exit 1; }
 	@$(MAKE) --no-print-directory carregar
-	@bash scripts/trilha_privada.sh "$(SOLUCOES)" $(PY) tests/testar_trilha.py
+	@bash scripts/trilha_privada.sh "$(SOLUCOES)" $(PY) tests/testar_trilha.py --com-solucao
 	@rm -rf saida/solucoes; mkdir -p saida && cp -r "$(SOLUCOES)" saida/solucoes
 	@$(NO_JUPYTER) python -W ignore tests/testar_cenarios.py --solucoes saida/solucoes; r=$$?; rm -rf saida/solucoes; exit $$r

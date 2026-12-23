@@ -8,7 +8,7 @@ o documento que cada uma deveria achar. Medimos a **taxa de acerto** (o document
 esperado aparece entre os primeiros resultados?) e conferimos de novo o
 **controle de acesso**.
 === code
-from liga import executar, sql, buscar
+from liga import executar, sql, buscar, pronta
 from liga.banco import conexao
 === md
 ## 6.1 As perguntas de referência
@@ -16,30 +16,44 @@ from liga.banco import conexao
 Estão em `fonte.perguntas`: a pergunta, o documento esperado e o papel de quem
 pergunta.
 === code
-sql("SELECT pergunta, doc_esperado, papel FROM fonte.perguntas ORDER BY id")
+perguntas = sql("SELECT pergunta, doc_esperado, papel FROM fonte.perguntas ORDER BY id")
+perguntas
 === md
 ## 6.2 Rodar e marcar o acerto
 
 Para cada pergunta, fazemos a busca completa (índice + permissão + vigência) e
 marcamos se o documento esperado apareceu no top-3, e em que posição.
+
+## ✍️ Sua vez
+
+Avalie cada linha de `perguntas` e junte os resultados na lista `resultados`.
+`buscar(pergunta, papel, k=3)` devolve os três primeiros pedaços, e cada um diz de qual
+documento veio (`doc_chave`). Cada item da sua lista é uma tupla
+`(pergunta, papel, doc_esperado, encontrado, posicao)`: `encontrado` é verdadeiro ou falso, e
+`posicao` é 1, 2 ou 3 (ou `None`, quando não achou). Se o documento aparecer mais de uma vez,
+vale a **primeira** posição.
 === code
-executar("""
-DROP TABLE IF EXISTS aluno.avaliacao CASCADE;
-CREATE TABLE aluno.avaliacao (
-  pergunta text, papel text, doc_esperado text, encontrado boolean, posicao int);
-""")
-perguntas = sql("SELECT pergunta, doc_esperado, papel FROM fonte.perguntas ORDER BY id")
-con = conexao(); cur = con.cursor()
-for _, p in perguntas.iterrows():
-    achados = [l["doc_chave"] for l in buscar(p["pergunta"], p["papel"], k=3)]
-    posicao = achados.index(p["doc_esperado"]) + 1 if p["doc_esperado"] in achados else None
-    cur.execute("""INSERT INTO aluno.avaliacao (pergunta, papel, doc_esperado, encontrado, posicao)
-                   VALUES (%s,%s,%s,%s,%s)""",
-                (p["pergunta"], p["papel"], p["doc_esperado"], posicao is not None, posicao))
-con.close()
-sql("SELECT pergunta, doc_esperado, encontrado, posicao FROM aluno.avaliacao")
+# SUA VEZ (etapa 6): uma tupla (pergunta, papel, doc_esperado, encontrado, posicao) por pergunta
+resultados = []
 === code
-sql("SELECT round(avg(encontrado::int), 3) AS recall_top3 FROM aluno.avaliacao")
+if not resultados:
+    print("a lista de resultados está vazia: preencha a célula «Sua vez» acima e rode de novo")
+else:
+    executar("""
+    DROP TABLE IF EXISTS aluno.avaliacao CASCADE;
+    CREATE TABLE aluno.avaliacao (
+      pergunta text, papel text, doc_esperado text, encontrado boolean, posicao int);
+    """)
+    con = conexao(); cur = con.cursor()
+    for pergunta, papel, doc_esperado, encontrado, posicao in resultados:
+        cur.execute("""INSERT INTO aluno.avaliacao (pergunta, papel, doc_esperado, encontrado, posicao)
+                       VALUES (%s,%s,%s,%s,%s)""",
+                    (pergunta, papel, doc_esperado, bool(encontrado), None if posicao is None else int(posicao)))
+    con.close()
+=== code
+sql("SELECT pergunta, doc_esperado, encontrado, posicao FROM aluno.avaliacao") if pronta("avaliacao", 6) else None
+=== code
+sql("SELECT round(avg(encontrado::int), 3) AS recall_top3 FROM aluno.avaliacao") if pronta("avaliacao", 6) else None
 === md
 ## 6.3 A prova
 
@@ -49,7 +63,7 @@ sua coluna `encontrado` bate, e que o controle de acesso continua valendo.
 from liga import conferir
 conferir(6)
 === md
-## Sua vez
+## Para pensar
 
 Olhe as perguntas que erraram (`encontrado = false`), se houver. Em uma frase:
 o que você mudaria — o corte, o número de resultados, a pergunta — e por quê?
@@ -60,3 +74,4 @@ from liga import RAIZ
 os.makedirs(os.path.join(RAIZ, "respostas"), exist_ok=True)
 open(os.path.join(RAIZ, "respostas", "etapa6.md"), "w").write(resposta)
 print("guardado em respostas/etapa6.md")
+

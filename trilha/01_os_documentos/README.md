@@ -18,8 +18,16 @@ Um assistente só é tão bom quanto os documentos que ele conhece. Antes de bus
 1. Abra **http://localhost:9801** e, na pasta `notebooks`, o `01_os_documentos.ipynb`.
 2. Rode cada célula com `Shift + Enter`, **lendo o texto antes**.
 3. Seção **1.1**: veja os arquivos crus em `fonte.arquivos`. Repare no arquivo repetido e nas duas versões da política de troca.
-4. Seção **1.3**: entenda a chave `(doc_chave, versao)` — é ela que faz a cópia entrar uma vez só.
-5. Rode a **1.4** (a conferência).
+4. Seção **1.2**: entenda a chave `(doc_chave, versao)` e preencha a sua **Sua vez**: é ela que faz a cópia entrar uma vez só.
+5. Rode a **1.3**, que extrai o texto e grava, e a **1.4** (a conferência).
+
+## ✍️ Sua vez
+
+A célula que começa com `# SUA VEZ` vem em branco: é a sua parte.
+
+Preencher a lista `escolhidos`: os itens de `arquivos` que devem entrar, um por `(doc_chave, versao)`. A célula seguinte extrai o texto e grava `aluno.documentos`.
+
+Com a lista vazia, a etapa não fecha.
 
 ## ✅ A prova
 
@@ -38,7 +46,7 @@ make conferir e=1
 
 ## 🧪 Experimente errar
 
-Comente a linha que pula a duplicata (o `continue`) e rode de novo. O que a conferência diz? Por quê?
+Coloque todos os itens de `arquivos` em `escolhidos`, sem pular nenhum, e rode de novo. O que a conferência diz? Por quê?
 
 ## ✅ Antes de seguir
 

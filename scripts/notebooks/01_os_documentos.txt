@@ -8,7 +8,7 @@ Todo RAG começa pelos **documentos**. Antes de buscar ou de cortar, é preciso
 importam: a versão, a data e a classificação. E sem **duplicata**: o mesmo
 documento não pode entrar duas vezes.
 === code
-from liga import executar, sql
+from liga import executar, sql, pronta
 from liga.corpus import extrair_texto
 from liga.banco import conexao
 === md
@@ -19,50 +19,59 @@ HTML, alguns com mais de uma versão, e **um arquivo repetido de propósito**.
 === code
 sql("SELECT arquivo, formato, doc_chave, versao, classificacao, status FROM fonte.arquivos ORDER BY arquivo")
 === md
-## 1.2 A tabela dos documentos
+## 1.2 O que entra: uma linha por versão
 
-Cada linha é **uma versão de um documento**, com o texto já extraído.
+Cada documento pode ter várias versões, e todas entram. O que não pode é a mesma versão
+duas vezes. A **chave da identidade** de uma versão é `(doc_chave, versao)`: se ela já
+entrou, o arquivo é repetido.
 === code
-executar("""
-DROP TABLE IF EXISTS aluno.documentos CASCADE;
-CREATE TABLE aluno.documentos (
-  doc_id serial PRIMARY KEY,
-  doc_chave text, titulo text, versao int,
-  publicado_em date, classificacao text, status text, texto text);
-""")
+arquivos = sql("""SELECT arquivo, formato, doc_chave, titulo, versao,
+                         publicado_em, classificacao, status, conteudo
+                  FROM fonte.arquivos ORDER BY arquivo""").to_dict("records")
+print(len(arquivos), "arquivos na lista `arquivos`; cada item tem:", ", ".join(arquivos[0]))
 === md
-## 1.3 Extrair, limpar e deduplicar
+## ✍️ Sua vez
 
-Para cada arquivo: extrai o texto (PDF com `pypdf`, HTML com `beautifulsoup`) e
-grava. A **chave da identidade** de uma versão é `(doc_chave, versao)`: se ela já
-entrou, o arquivo é repetido e a gente pula. Assim a cópia não vira duplicata.
+Preencha a lista `escolhidos` com os itens de `arquivos` que devem entrar: **um por
+`(doc_chave, versao)`**. O arquivo repetido fica de fora.
 === code
-con = conexao(); cur = con.cursor()
-cur.execute("""SELECT arquivo, formato, doc_chave, titulo, versao,
-                      publicado_em, classificacao, status, conteudo
-               FROM fonte.arquivos ORDER BY arquivo""")
-vistos = set()
-for arquivo, formato, chave, titulo, versao, pub, classif, status, conteudo in cur.fetchall():
-    if (chave, versao) in vistos:          # esta versao ja entrou: arquivo repetido
-        print("pulei (duplicata):", arquivo)
-        continue
-    vistos.add((chave, versao))
-    texto = extrair_texto(formato, conteudo)
-    cur.execute("""INSERT INTO aluno.documentos
-        (doc_chave, titulo, versao, publicado_em, classificacao, status, texto)
-        VALUES (%s,%s,%s,%s,%s,%s,%s)""",
-        (chave, titulo, versao, pub, classif, status, texto))
-con.close()
-print("documentos gravados")
+# SUA VEZ (etapa 1): os itens de `arquivos` que entram, um por versão de documento
+escolhidos = []
+=== md
+## 1.3 Extrair, limpar e gravar
+
+Cada linha da tabela é **uma versão de um documento**, com o texto já extraído (PDF com
+`pypdf`, HTML com `beautifulsoup`).
 === code
-sql("SELECT doc_id, doc_chave, versao, publicado_em, classificacao, status, left(texto,60) AS inicio FROM aluno.documentos ORDER BY doc_id")
+if not escolhidos:
+    print("nenhum arquivo escolhido ainda: preencha a célula «Sua vez» acima e rode de novo")
+else:
+    executar("""
+    DROP TABLE IF EXISTS aluno.documentos CASCADE;
+    CREATE TABLE aluno.documentos (
+      doc_id serial PRIMARY KEY,
+      doc_chave text, titulo text, versao int,
+      publicado_em date, classificacao text, status text, texto text);
+    """)
+    con = conexao(); cur = con.cursor()
+    for a in escolhidos:
+        texto = extrair_texto(a["formato"], a["conteudo"])
+        cur.execute("""INSERT INTO aluno.documentos
+            (doc_chave, titulo, versao, publicado_em, classificacao, status, texto)
+            VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+            (a["doc_chave"], a["titulo"], int(a["versao"]), a["publicado_em"],
+             a["classificacao"], a["status"], texto))
+    con.close()
+    print("documentos gravados")
+=== code
+sql("SELECT doc_id, doc_chave, versao, publicado_em, classificacao, status, left(texto,60) AS inicio FROM aluno.documentos ORDER BY doc_id") if pronta("documentos", 1) else None
 === md
 ## 1.4 A prova
 === code
 from liga import conferir
 conferir(1)
 === md
-## Sua vez
+## Para pensar
 
 Em uma frase: por que a cópia do documento **não pode** virar uma segunda linha
 no índice? Escreva a resposta e rode a célula (fica só na sua máquina).
@@ -73,3 +82,4 @@ from liga import RAIZ
 os.makedirs(os.path.join(RAIZ, "respostas"), exist_ok=True)
 open(os.path.join(RAIZ, "respostas", "etapa1.md"), "w").write(resposta)
 print("guardado em respostas/etapa1.md")
+

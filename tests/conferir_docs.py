@@ -7,8 +7,10 @@ Confere se a documentacao e os notebooks dizem a MESMA coisa. Roda sem Docker:
   1. todo link relativo e ancora interna citados nos .md existem;
   2. todo `make <alvo>` citado existe, e todo e=N e uma etapa;
   3. todo arquivo `pasta/arquivo` citado em codigo no texto existe;
-  4. os notebooks estao em dia com scripts/notebooks/ e SEM saida.
+  4. os notebooks estao em dia com scripts/notebooks/ e SEM saida;
+  5. a celula «# SUA VEZ (etapa N)» de cada notebook vem em branco.
 """
+import ast
 import json
 import os
 import re
@@ -124,6 +126,21 @@ for _pasta, _subs, _nomes in os.walk(RAIZ):
 for _arq, _nome in _citadas:
     if _nome not in _titulos:
         erros.append("%s: manda ler «%s», que nao e titulo de secao do curso" % (_arq, _nome))
+
+# a «Sua vez» vem em branco: a celula marcada so atribui None ou []
+for _d in etapas:
+    _n, _nb = int(_d[:2]), os.path.join("notebooks", _d + ".ipynb")
+    _marcadas = ["".join(c["source"]) for c in json.loads(ler(_nb))["cells"]
+                 if c["cell_type"] == "code" and "".join(c["source"]).startswith("# SUA VEZ (etapa %d)" % _n)]
+    if len(_marcadas) != 1:
+        erros.append("%s: precisa de uma celula «# SUA VEZ (etapa %d)»" % (_nb, _n))
+        continue
+    for _no in ast.parse(_marcadas[0]).body:
+        if not (isinstance(_no, ast.Assign) and (
+                (isinstance(_no.value, ast.Constant) and _no.value.value is None)
+                or (isinstance(_no.value, ast.List) and not _no.value.elts))):
+            erros.append("%s: a «Sua vez» veio preenchida" % _nb)
+            break
 
 print("links: %d   comandos make: %d   etapas: %d" % (n_links, n_make, len(etapas)))
 for e in erros:

@@ -20,6 +20,14 @@
 3. Seção **6.2**: rode cada pergunta na busca completa (índice + permissão + vigência) e marque o acerto em `aluno.avaliacao`.
 4. Seção **6.3**: a meta é 80% de acerto. Rode a conferência.
 
+## ✍️ Sua vez
+
+A célula que começa com `# SUA VEZ` vem em branco: é a sua parte.
+
+Preencher a lista `resultados`: para cada pergunta de `perguntas`, chamar `buscar` e anotar se o documento esperado veio no top-3 e em que posição (a primeira, se ele aparecer mais de uma vez). A célula seguinte grava `aluno.avaliacao`.
+
+Com a lista vazia, a etapa não fecha.
+
 ## ✅ A prova
 
 ```bash

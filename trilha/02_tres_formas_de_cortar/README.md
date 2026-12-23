@@ -17,9 +17,17 @@ O modelo de embeddings lê **pedaços**, não o documento inteiro. Pedaço grand
 
 1. Abra o `02_tres_formas_de_cortar.ipynb`.
 2. Seção **2.1**: veja as três formas num documento só.
-3. Seção **2.2**: corte **todos** os documentos, nas três formas, para `aluno.chunks`.
+3. Seção **2.2**, a sua **Sua vez**: corte **todos** os documentos, nas três formas, e junte os pedaços.
 4. Repare: a forma `sobreposto` repete texto entre pedaços vizinhos (a "emenda" não se perde).
 5. Rode a **2.3** (a conferência).
+
+## ✍️ Sua vez
+
+A célula que começa com `# SUA VEZ` vem em branco: é a sua parte.
+
+Preencher a lista `pedacos`: cortar cada documento nas três formas de `FORMAS`, com uma tupla `(doc_id, doc_chave, estrategia, ordem, texto)` por pedaço. A célula seguinte grava `aluno.chunks`.
+
+Com a lista vazia, a etapa não fecha.
 
 ## ✅ A prova
 
