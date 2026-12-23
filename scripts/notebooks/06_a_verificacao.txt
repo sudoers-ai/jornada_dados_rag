@@ -30,7 +30,8 @@ Avalie cada linha de `perguntas` e junte os resultados na lista `resultados`.
 `buscar(pergunta, papel, k=3)` devolve os três primeiros pedaços, e cada um diz de qual
 documento veio (`doc_chave`). Cada item da sua lista é uma tupla
 `(pergunta, papel, doc_esperado, encontrado, posicao)`: `encontrado` é verdadeiro ou falso, e
-`posicao` é 1, 2 ou 3 (ou `None`, quando não achou).
+`posicao` é 1, 2 ou 3 (ou `None`, quando não achou). Se o documento aparecer mais de uma vez,
+vale a **primeira** posição.
 === code
 # SUA VEZ (etapa 6): uma tupla (pergunta, papel, doc_esperado, encontrado, posicao) por pergunta
 resultados = []

@@ -272,6 +272,10 @@ def _etapa_5(rel):
         valem[d.doc_chave] = d.doc_id
     doc_do = dict(sql("SELECT chunk_id, doc_id FROM aluno.chunks").itertuples(index=False))
     seus = sql("SELECT chunk_id, vigente FROM aluno.vigencia")
+    if any(v is not None and str(v) not in ("True", "False") for v in seus["vigente"].tolist()):
+        rel.erro("a coluna 'vigente' precisa ser verdadeiro ou falso (true ou false), sem aspas e sem 0 ou 1",
+                 _onde(5, "consulta_vigencia"))
+        return
     erradas = sum(1 for c, v in seus.itertuples(index=False)
                   if v is None or bool(v) != (doc_do.get(c) in valem.values()))
     if erradas:
@@ -348,7 +352,7 @@ def _etapa_6(rel):
     if divergentes:
         rel.erro("as suas colunas 'encontrado' e 'posicao' divergem da conferencia em %d pergunta(s)" % divergentes,
                  "o 'encontrado' e: o documento esperado esta no top-%d da busca completa?" % K,
-                 "a 'posicao' e o lugar dele nessa busca, comecando em 1; vazia quando nao achou")
+                 "a 'posicao' e o lugar dele nessa busca, comecando em 1 (o primeiro, se ele aparecer mais de uma vez); vazia quando nao achou")
     else:
         rel.ok("a sua avaliacao bate com a conferencia nas %d perguntas" % len(perguntas))
     if recall + 1e-9 < META:

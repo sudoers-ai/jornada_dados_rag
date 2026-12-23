@@ -24,7 +24,7 @@
 
 A célula que começa com `# SUA VEZ` vem em branco: é a sua parte.
 
-Preencher a lista `resultados`: para cada pergunta de `perguntas`, chamar `buscar` e anotar se o documento esperado veio no top-3 e em que posição. A célula seguinte grava `aluno.avaliacao`.
+Preencher a lista `resultados`: para cada pergunta de `perguntas`, chamar `buscar` e anotar se o documento esperado veio no top-3 e em que posição (a primeira, se ele aparecer mais de uma vez). A célula seguinte grava `aluno.avaliacao`.
 
 Com a lista vazia, a etapa não fecha.
 
